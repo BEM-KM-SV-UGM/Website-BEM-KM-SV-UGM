@@ -1,0 +1,223 @@
+.section {
+  background-color: var(--neutral-300);
+  padding-top: var(--spacing-10);
+  padding-bottom: var(--spacing-10);
+}
+
+.header {
+  text-align: center;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+/* H-3 */
+.title {
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--lh-h3);
+  font-weight: 700;
+  color: var(--primary-400);
+}
+
+/* B-1 */
+.subtitle {
+  margin: var(--spacing-2) 0 0;
+  font-size: var(--text-b1);
+  line-height: var(--lh-b1);
+  font-weight: 400;
+  color: var(--neutral-800);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-8);
+  align-items: start;
+}
+
+.card {
+  background-color: var(--neutral-100);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-e1);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-e2);
+}
+
+.trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4) var(--spacing-5);
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.accentBar {
+  width: 4px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background-color: var(--secondary-500);
+  flex-shrink: 0;
+}
+
+.question {
+  flex: 1;
+  font-size: var(--text-b2);
+  line-height: var(--lh-b2);
+  font-weight: 500;
+  color: var(--neutral-1000);
+}
+
+.chevron {
+  color: var(--primary-400);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.answer {
+  padding: 0 var(--spacing-5) var(--spacing-4) calc(var(--spacing-5) + 4px + var(--spacing-3));
+  font-size: var(--text-b3);
+  line-height: var(--lh-b3);
+  color: var(--neutral-800);
+}
+
+.answer p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--spacing-7);
+}
+
+/* B-3 */
+.cta.cta {
+  padding: 10px 18px;
+  border-radius: var(--radius-3);
+  font-size: var(--text-b3);
+  line-height: var(--lh-b3);
+  font-weight: 600;
+}
+
+.ctaInner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+@media (max-width: 768px) {
+  .title {
+    font-size: var(--text-h5);
+    line-height: var(--lh-h5);
+  }
+
+  .subtitle {
+    font-size: var(--text-b2);
+    line-height: var(--lh-b2);
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .section {
+    padding-top: var(--spacing-8);
+    padding-bottom: var(--spacing-8);
+  }
+
+  .title {
+    font-size: var(--text-h6);
+    line-height: var(--lh-h6);
+  }
+}
+
+@media (max-width: 480px) {
+  .trigger {
+    padding: var(--spacing-4);
+  }
+
+  .answer {
+    padding: 0 var(--spacing-4) var(--spacing-4) calc(var(--spacing-4) + 4px + var(--spacing-3));
+  }
+}
+
+/* =============================================================
+   Efek interaksi tambahan (tanpa mengubah layout)
+   ============================================================= */
+
+.card {
+  position: relative;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.cardOpen {
+  box-shadow: var(--shadow-e2);
+}
+
+.accentBar {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+}
+
+.card:hover .accentBar,
+.cardOpen .accentBar {
+  transform: scaleY(1.35);
+  background-color: var(--primary-400);
+}
+
+.answer {
+  animation: answerIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes answerIn {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .accentBar {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .answer {
+    animation: none;
+  }
+}
+
+/* Panah CTA bergeser halus saat hover. */
+.ctaInner svg {
+  transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cta:hover .ctaInner svg {
+  translate: 2px -2px;
+}

@@ -15,6 +15,16 @@ export const navigation = [
   {
     label: "Uni-Vokasi",
     href: "/uni-vokasi",
+    children: [
+      {
+        label: "Keluarga Mahasiswa",
+        href: "/uni-vokasi/keluarga-mahasiswa",
+      },
+      {
+        label: "BSO",
+        href: "/uni-vokasi/bso",
+      },
+    ],
   },
   {
     label: "Aduan Vokasi",

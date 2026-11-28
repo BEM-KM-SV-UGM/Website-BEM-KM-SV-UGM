@@ -23,8 +23,8 @@ export default function CabinetDetail({ cabinet }) {
       <header className={styles.header}>
         <Chip variant="primary">Kabinet Tahun {cabinet.year}</Chip>
         <h1 className={styles.title}>{cabinet.name}</h1>
-        <p className={styles.tagline}>"{cabinet.tagline}"</p>
-        <p className={styles.description}>{cabinet.description}</p>
+        {cabinet.tagline && <p className={styles.tagline}>"{cabinet.tagline}"</p>}
+        {cabinet.description && <p className={styles.description}>{cabinet.description}</p>}
       </header>
 
       {/* Visi & Misi */}

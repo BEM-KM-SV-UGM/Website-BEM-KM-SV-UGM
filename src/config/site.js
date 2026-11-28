@@ -1,20 +1,17 @@
-// Konfigurasi global website.
-// TODO: sesuaikan nilai final (nama resmi, deskripsi, kontak, sosial media).
+// Konfigurasi global website BEM KM SV UGM.
 
 export const siteConfig = {
   name: "Badan Eksekutif Mahasiswa",
   shortName: "BEM KM SV UGM",
   subtitle: "Keluarga Mahasiswa Sekolah Vokasi Universitas Gadjah Mada",
   description:
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore",
-  url: "http://localhost:3000",
-  email: "loremipsum@mail.ugm.ac.id",
-  whatsappUrl: "https://wa.me/6283149850938", // WhatsApp Narahubung
+    "Katalisator perubahan dan ruang kolaborasi mahasiswa Sekolah Vokasi UGM. Mewadahi aspirasi, menggerakkan inovasi, dan menghadirkan dampak nyata bagi seluruh Keluarga Mahasiswa SV UGM.",
+  url: "https://bemkmsv.ugm.ac.id",
+  email: "bemkm.sv@ugm.ac.id",
+  whatsappUrl: "https://wa.me/6281226137427", // WhatsApp Narahubung (Bitha)
   socials: {
-    youtube: "https://youtube.com",
-    instagram: "https://instagram.com",
-    tiktok: "https://tiktok.com",
+    youtube: "https://www.youtube.com/@badaneksekutifmahasiswakms6277",
+    instagram: "https://www.instagram.com/bemkmsvugm/",
+    tiktok: "https://www.tiktok.com/@bemkmsvugm",
   },
 };
-
-

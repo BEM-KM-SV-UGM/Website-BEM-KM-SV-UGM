@@ -1,0 +1,208 @@
+-- Jalankan di Supabase Dashboard -> SQL Editor
+
+create table if not exists profiles (
+  id uuid references auth.users on delete cascade primary key,
+  email text unique,
+  username text unique not null,
+  role text not null default 'admin' check (role in ('super_admin', 'admin', 'editor')),
+  division text,
+  created_at timestamptz default now()
+);
+
+create table if not exists faq_categories (
+  id serial primary key,
+  name text not null,
+  created_at timestamptz default now()
+);
+
+create table if not exists faqs (
+  id serial primary key,
+  question text not null,
+  answer text not null,
+  category_id int references faq_categories(id) on delete set null,
+  order_num int default 0,
+  published boolean default false,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+create table if not exists article_categories (
+  id serial primary key,
+  name text not null unique
+);
+
+create table if not exists articles (
+  id serial primary key,
+  slug text unique not null,
+  title text not null,
+  author text not null,
+  excerpt text,
+  content text,
+  thumbnail_url text,
+  thumbnail_id text,
+  category_id int references article_categories(id) on delete set null,
+  division text,
+  ministry text,
+  featured boolean default false,
+  published boolean default false,
+  published_at timestamptz,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  deleted_at timestamptz
+);
+
+create table if not exists cabinets (
+  id serial primary key,
+  slug text unique not null,
+  name text not null,
+  year int not null,
+  logo_url text,
+  logo_id text,
+  hero_image_url text,
+  hero_image_id text,
+  video_url text,
+  vision text,
+  mission text[],
+  direction text,
+  active boolean default false,
+  published boolean default false,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  deleted_at timestamptz
+);
+
+create table if not exists cabinet_reports (
+  id serial primary key,
+  cabinet_id int references cabinets(id) on delete cascade,
+  type text not null check (type in ('mid_year', 'end_year')),
+  file_url text not null,
+  file_id text,
+  created_at timestamptz default now()
+);
+
+create table if not exists gallery_categories (
+  id serial primary key,
+  name text not null unique
+);
+
+create table if not exists gallery_items (
+  id serial primary key,
+  name text not null,
+  description text,
+  image_url text not null,
+  image_id text,
+  category_id int references gallery_categories(id) on delete set null,
+  created_at timestamptz default now(),
+  deleted_at timestamptz
+);
+
+create table if not exists aduan_links (
+  id serial primary key,
+  type text not null unique check (type in ('survey', 'report')),
+  title text not null,
+  description text,
+  form_url text not null,
+  updated_at timestamptz default now()
+);
+
+create table if not exists univokasi_contents (
+  id serial primary key,
+  section text not null unique,
+  content jsonb not null,
+  updated_at timestamptz default now()
+);
+
+create table if not exists activity_logs (
+  id bigserial primary key,
+  user_id uuid references profiles(id),
+  action text not null,
+  table_name text,
+  record_id text,
+  metadata jsonb,
+  created_at timestamptz default now()
+);
+
+-- Row Level Security
+alter table profiles enable row level security;
+alter table faqs enable row level security;
+alter table articles enable row level security;
+alter table cabinets enable row level security;
+alter table gallery_items enable row level security;
+alter table activity_logs enable row level security;
+
+create policy "public read published articles"
+  on articles for select using (published = true and deleted_at is null);
+
+create policy "public read published faqs"
+  on faqs for select using (published = true);
+
+create policy "public read active cabinet"
+  on cabinets for select using (published = true and deleted_at is null);
+
+create policy "public read gallery"
+  on gallery_items for select using (deleted_at is null);
+
+create policy "admin full access articles"
+  on articles for all using (auth.role() = 'authenticated');
+
+create policy "admin full access faqs"
+  on faqs for all using (auth.role() = 'authenticated');
+
+create policy "admin full access cabinets"
+  on cabinets for all using (auth.role() = 'authenticated');
+
+create policy "admin full access gallery"
+  on gallery_items for all using (auth.role() = 'authenticated');
+
+create policy "admin read own profile"
+  on profiles for select using (auth.uid() = id);
+
+
+-- Grant akses schema & tabel ke role Supabase
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+
+-- Policy tambahan untuk tabel referensi & konten admin
+alter table faq_categories enable row level security;
+alter table article_categories enable row level security;
+alter table gallery_categories enable row level security;
+alter table cabinet_reports enable row level security;
+alter table aduan_links enable row level security;
+alter table univokasi_contents enable row level security;
+
+create policy "public read faq_categories" on faq_categories for select using (true);
+create policy "public read article_categories" on article_categories for select using (true);
+create policy "public read gallery_categories" on gallery_categories for select using (true);
+create policy "public read cabinet_reports" on cabinet_reports for select using (true);
+create policy "public read aduan_links" on aduan_links for select using (true);
+create policy "public read univokasi_contents" on univokasi_contents for select using (true);
+
+create policy "admin full access faq_categories" on faq_categories for all using (auth.role() = 'authenticated');
+create policy "admin full access article_categories" on article_categories for all using (auth.role() = 'authenticated');
+create policy "admin full access gallery_categories" on gallery_categories for all using (auth.role() = 'authenticated');
+create policy "admin full access cabinet_reports" on cabinet_reports for all using (auth.role() = 'authenticated');
+create policy "admin full access aduan_links" on aduan_links for all using (auth.role() = 'authenticated');
+create policy "admin full access univokasi_contents" on univokasi_contents for all using (auth.role() = 'authenticated');
+
+-- Constraint 14 Biro / Kementerian / Pengurus Inti pada tabel articles
+alter table articles drop constraint if exists articles_division_check;
+alter table articles add constraint articles_division_check check (
+  division is null or division in (
+    'Pengurus Inti',
+    'Biro Sekretaris Kabinet',
+    'Biro Bendahara Kabinet',
+    'Biro Pengembangan Sumber Daya Manusia',
+    'Biro Kewirausahaan dan Kemitraan',
+    'Biro Media dan Informasi',
+    'Kementerian Kajian Strategis',
+    'Kementerian Kesejahteraan Mahasiswa',
+    'Kementerian Manajemen Isu dan Opini',
+    'Kementerian Minat dan Bakat',
+    'Kementerian Riset Aplikatif dan Keilmuan',
+    'Kementerian Sinergi Mahasiswa',
+    'Kementerian Jaringan Eksternal',
+    'Kementerian Sosial Masyarakat'
+  )
+);

@@ -1,24 +1,14 @@
-import PageHeader from "@/components/layout/PageHeader";
-import GalleryGrid from "@/features/galeri/components/GalleryGrid";
-import GalleryViewer from "@/features/galeri/components/GalleryViewer";
-import { albums } from "@/features/galeri/data/gallery";
+import GalleryClient from "@/features/galeri/components/GalleryClient";
+import { getGallery } from "@/features/galeri/services/gallery.service";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Galeri",
-  description: "Dokumentasi kegiatan BEM KM SV.",
+  title: "Galeri | BEM KM SV UGM",
+  description: "Dokumentasi foto kegiatan dan acara BEM KM SV UGM.",
 };
 
-export default function GaleriPage() {
-  // return (
-  //   <>
-  //     <PageHeader
-  //       title="Galeri"
-  //       description="Dokumentasi kegiatan dan acara BEM KM SV."
-  //     />
-  //     <div className="container">
-  //       <GalleryGrid albums={albums} />
-  //       <GalleryViewer />
-  //     </div>
-  //   </>
-  // );
+export default async function GaleriPage() {
+  const { items, categories } = await getGallery();
+  return <GalleryClient items={items} categories={categories} />;
 }

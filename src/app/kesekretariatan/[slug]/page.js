@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import CabinetDetail from "@/features/kesekretariatan/components/CabinetDetail";
-import { getCabinetBySlug, getCabinets } from "@/features/kesekretariatan/services/cabinet.service";
+import { getCabinetBySlug } from "@/features/kesekretariatan/services/cabinet.service";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -14,13 +16,6 @@ export async function generateMetadata({ params }) {
     title: `${cabinet.name} (${cabinet.year}) | BEM KM SV UGM`,
     description: cabinet.description,
   };
-}
-
-export async function generateStaticParams() {
-  const cabinets = await getCabinets();
-  return cabinets.map((cabinet) => ({
-    slug: cabinet.slug,
-  }));
 }
 
 export default async function CabinetDetailPage({ params }) {

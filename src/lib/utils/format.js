@@ -16,3 +16,17 @@ export function formatDate(value, options) {
     options ?? { day: "numeric", month: "long", year: "numeric" }
   ).format(date);
 }
+
+/**
+ * Format nama/username menjadi Title Case (huruf pertama setiap kata kapital),
+ * misal: "ahmad rizwan hamka" -> "Ahmad Rizwan Hamka".
+ */
+export function formatTitleCaseName(value) {
+  return String(value || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+}

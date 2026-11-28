@@ -1,18 +1,32 @@
-import EmptyState from "@/components/shared/EmptyState";
-import PageHeader from "@/components/layout/PageHeader";
+import { createClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/auth";
+import VokasipediaManager from "./VokasipediaManager";
 
-export const metadata = {
-  title: "Kelola Vokasipedia - Admin",
-};
+export const dynamic = "force-dynamic";
 
-export default function AdminVokasipediaPage() {
+export const metadata = { title: "Kelola Vokasipedia | Admin" };
+
+export default async function AdminVokasipediaPage() {
+  const { user, profile } = await requireAdmin(["super_admin", "admin", "editor"]);
+  const supabase = await createClient();
+
+  let query = supabase
+    .from("articles")
+    .select("*")
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false });
+
+  if (profile.role === "editor") {
+    query = query.eq("created_by", user.id);
+  }
+
+  const { data, error } = await query;
+
   return (
-    <>
-      <PageHeader title="Kelola Vokasipedia" />
-      <EmptyState
-        title="Belum diimplementasikan"
-        description="Halaman kelola artikel Vokasipedia akan dikerjakan pada task tersendiri."
-      />
-    </>
+    <VokasipediaManager
+      initialArticles={data || []}
+      profile={profile}
+      loadError={error?.message}
+    />
   );
 }
