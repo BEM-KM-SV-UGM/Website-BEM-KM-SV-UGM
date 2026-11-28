@@ -4,7 +4,7 @@
   --parallax: 0; /* di-update dari JS saat scroll (0 → 1) */
   --closing-shift: 64px; /* jarak gerak parallax penutup biru */
   position: relative;
-  background-color: var(--neutral-100);
+  background-color: var(--neutral-300); /* #f6f8fd / #f6f8fe menyatu sempurna dengan elemen PNG */
   overflow: hidden;
 }
 

@@ -1,28 +1,51 @@
-import Link from "next/link";
-import Card from "@/components/ui/Card";
-import SectionTitle from "@/components/shared/SectionTitle";
-import { homeContent } from "../data/home";
-
-// Preview informasi terbaru di homepage.
-// TODO (PAGE-001): hubungkan dengan feature informasi (service API) ketika backend tersedia.
+import { ArrowRightUpIcon } from "@solar-icons/react/line-duotone/arrow-right-up";
+import Button from "@/components/ui/Button";
+import ArticleCard from "@/components/ui/ArticleCard";
+import { articles } from "@/features/vokasipedia/data/articles";
+import styles from "./FeaturedInformation.module.css";
 
 export default function FeaturedInformation() {
+  const latestArticles = articles.slice(0, 3);
+
   return (
-    <section className="container">
-      <SectionTitle title="Vokasipedia Terbaru" />
-      <div>
-        {homeContent.featuredInformation.map((item) => (
-          <Card key={item.slug}>
-            <h3>
-              <Link href={`/vokasipedia/${item.slug}`}>{item.title}</Link>
-            </h3>
-            <p>{item.excerpt}</p>
-          </Card>
+    <section className={`container ${styles.section}`} aria-labelledby="vokasipedia-section-title">
+      <div className={styles.header}>
+        <div className={styles.headingGroup}>
+          <h2 id="vokasipedia-section-title" className={styles.title}>
+            VokasiPedia
+          </h2>
+          <p className={styles.subtitle}>
+            Ruang literasi digital dan kabar terkini seputar dunia kampus, riset terapan,
+            pergerakan advokasi, dan prestasi mahasiswa SV UGM.
+          </p>
+        </div>
+
+        <Button
+          href="/vokasipedia"
+          variant="primary"
+          size="md"
+          className={styles.cta}
+        >
+          <span className={styles.ctaInner}>
+            <span>Lihat VokasiPedia</span>
+            <ArrowRightUpIcon size={18} aria-hidden="true" />
+          </span>
+        </Button>
+      </div>
+
+      <div className={styles.grid}>
+        {latestArticles.map((article) => (
+          <ArticleCard
+            key={article.id}
+            image={article.thumbnail}
+            imageAlt={article.title}
+            chips={[article.ministry, article.division].filter(Boolean)}
+            title={article.title}
+            excerpt={article.excerpt}
+            href={`/vokasipedia/${article.slug}`}
+          />
         ))}
       </div>
-      <p>
-        <Link href="/vokasipedia">Lihat semua artikel di Vokasipedia</Link>
-      </p>
     </section>
   );
 }

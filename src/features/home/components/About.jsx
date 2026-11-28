@@ -1,17 +1,72 @@
-import Link from "next/link";
-import SectionTitle from "@/components/shared/SectionTitle";
+import Image from "next/image";
+import { Home2Icon } from "@solar-icons/react/bold-duotone/home-2";
+import { KeyIcon } from "@solar-icons/react/bold-duotone/key";
+import { LayersIcon } from "@solar-icons/react/bold-duotone/layers";
+import { DocumentTextIcon } from "@solar-icons/react/bold-duotone/document-text";
+import { ArrowRightUpIcon } from "@solar-icons/react/line-duotone/arrow-right-up";
+import Button from "@/components/ui/Button";
 import { homeContent } from "../data/home";
+import styles from "./About.module.css";
 
-// TODO (PAGE-001): sesuaikan isi dan styling section pengenalan BEM dengan Figma.
+const HIGHLIGHT_ICONS = {
+  home: Home2Icon,
+  key: KeyIcon,
+  layers: LayersIcon,
+  document: DocumentTextIcon,
+};
 
 export default function About() {
+  const { title, ctaLabel, ctaHref, image, imageAlt, description, highlights } =
+    homeContent.about;
+
   return (
-    <section className="container">
-      <SectionTitle title={homeContent.about.title} />
-      <p>{homeContent.about.description}</p>
-      <p>
-        <Link href="/visi-misi">Baca visi dan misi kami</Link>
-      </p>
+    <section className={styles.section} aria-labelledby="cabinet-section-title">
+      <div className={`container ${styles.grid}`}>
+        <div className={styles.media}>
+          <Image
+            src={image}
+            alt={imageAlt}
+            fill
+            sizes="(max-width: 1024px) 100vw, 42vw"
+            className={styles.photo}
+          />
+        </div>
+
+        <div className={styles.content}>
+          <div className={styles.header}>
+            <h2 id="cabinet-section-title" className={styles.title}>
+              {title}
+            </h2>
+            <Button
+              href={ctaHref}
+              variant="white"
+              size="md"
+              className={styles.cta}
+            >
+              <span className={styles.ctaInner}>
+                <span>{ctaLabel}</span>
+                <ArrowRightUpIcon size={18} aria-hidden="true" />
+              </span>
+            </Button>
+          </div>
+
+          <p className={styles.description}>{description}</p>
+
+          <ul className={styles.highlights}>
+            {highlights.map((item) => {
+              const Icon = HIGHLIGHT_ICONS[item.icon];
+              return (
+                <li key={item.id} className={styles.highlightItem}>
+                  <span className={styles.iconBox} aria-hidden="true">
+                    {Icon && <Icon size={24} />}
+                  </span>
+                  <span className={styles.highlightLabel}>{item.label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }

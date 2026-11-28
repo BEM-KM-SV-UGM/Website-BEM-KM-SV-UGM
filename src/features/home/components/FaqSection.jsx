@@ -1,0 +1,73 @@
+"use client";
+
+import { useState } from "react";
+import { AltArrowDownIcon } from "@solar-icons/react/line-duotone/alt-arrow-down";
+import { ArrowRightUpIcon } from "@solar-icons/react/line-duotone/arrow-right-up";
+import Button from "@/components/ui/Button";
+import { homeContent } from "../data/home";
+import styles from "./FaqSection.module.css";
+
+export default function FaqSection() {
+  const [openId, setOpenId] = useState(null);
+  const { title, subtitle, ctaLabel, ctaHref, items } = homeContent.faq;
+
+  const toggleItem = (id) => {
+    setOpenId((prev) => (prev === id ? null : id));
+  };
+
+  return (
+    <section className={styles.section} aria-labelledby="faq-section-title">
+      <div className="container">
+        <div className={styles.header}>
+          <h2 id="faq-section-title" className={styles.title}>
+            {title}
+          </h2>
+          <p className={styles.subtitle}>{subtitle}</p>
+        </div>
+
+        <div className={styles.grid}>
+          {items.map((item) => {
+            const isOpen = openId === item.id;
+            return (
+              <div
+                key={item.id}
+                className={`${styles.card} ${isOpen ? styles.cardOpen : ""}`}
+              >
+                <button
+                  type="button"
+                  className={styles.trigger}
+                  aria-expanded={isOpen}
+                  aria-controls={`${item.id}-panel`}
+                  onClick={() => toggleItem(item.id)}
+                >
+                  <span className={styles.accentBar} aria-hidden="true" />
+                  <span className={styles.question}>{item.question}</span>
+                  <AltArrowDownIcon
+                    size={20}
+                    className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {isOpen && (
+                  <div id={`${item.id}-panel`} className={styles.answer}>
+                    <p>{item.answer}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className={styles.actions}>
+          <Button href={ctaHref} variant="primary" size="md" className={styles.cta}>
+            <span className={styles.ctaInner}>
+              <span>{ctaLabel}</span>
+              <ArrowRightUpIcon size={18} aria-hidden="true" />
+            </span>
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
