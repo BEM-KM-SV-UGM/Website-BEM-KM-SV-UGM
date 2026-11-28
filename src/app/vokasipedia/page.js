@@ -6,6 +6,8 @@ import {
   getFeaturedArticles,
 } from "@/features/vokasipedia/services/article.service";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Vokasipedia | BEM KM SV UGM",
   description: "Pusat artikel, berita, dan informasi BEM KM Sekolah Vokasi UGM.",

@@ -1,0 +1,207 @@
+/* Halaman kategori Uni-Vokasi (Keluarga Mahasiswa & BSO) sesuai design system. */
+
+/* ---- Hero ---- */
+.heroSection {
+  background-color: var(--neutral-100);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+  padding-block: var(--spacing-9) var(--spacing-8);
+  overflow: hidden;
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--spacing-9);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--lh-h3);
+  font-weight: 700;
+  color: var(--primary-400);
+  letter-spacing: -0.5px;
+}
+
+.description {
+  margin: 0;
+  font-size: var(--text-b1);
+  line-height: var(--lh-b1);
+  font-weight: 400;
+  color: var(--neutral-900);
+  text-align: justify;
+}
+
+/* ---- Logo carousel di hero (kanan) ---- */
+
+@keyframes logoPop {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes labelFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.logoCarousel {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-4);
+  width: 200px;
+}
+
+.logoCarouselItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3);
+  animation: logoPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.logoCarouselFrame {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  background-color: var(--neutral-300);
+  border: var(--stroke-0) solid var(--neutral-500);
+  border-radius: var(--radius-5);
+  overflow: hidden;
+  box-shadow: var(--shadow-e2);
+}
+
+.logoCarouselImg {
+  object-fit: contain;
+  padding: 16px;
+}
+
+.logoCarouselLabel {
+  font-size: var(--text-b3);
+  font-weight: 700;
+  color: var(--neutral-900);
+  animation: labelFade 0.35s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.logoCarouselDots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  border: none;
+  background-color: var(--neutral-600);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.2s ease, width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dotActive {
+  background-color: var(--primary-400);
+  width: 20px;
+}
+
+/* ---- List section ---- */
+.listSection {
+  background-color: var(--neutral-300);
+  padding-block: var(--spacing-8) var(--spacing-10);
+}
+
+.listInner {
+  display: flex;
+  flex-direction: column;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-6);
+}
+
+/* ---- Responsif ---- */
+@media (max-width: 1180px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+  }
+
+  .logoCarousel {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing-5);
+  }
+
+  .logoCarouselFrame {
+    width: 120px;
+    height: 120px;
+  }
+
+  .logoCarouselItem {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .logoCarouselDots {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .heroSection {
+    padding-block: var(--spacing-7) var(--spacing-6);
+  }
+
+  .title {
+    font-size: var(--text-h5);
+    line-height: var(--lh-h5);
+  }
+
+  .description {
+    font-size: var(--text-b2);
+    line-height: var(--lh-b2);
+    text-align: left;
+  }
+
+  .listSection {
+    padding-block: var(--spacing-6) var(--spacing-8);
+  }
+}
+
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

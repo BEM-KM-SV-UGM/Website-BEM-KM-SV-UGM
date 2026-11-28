@@ -6,8 +6,6 @@ import { navigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import styles from "./MobileMenu.module.css";
 
-// TODO (COMP-001): lengkapi styling dan animasi menu mobile sesuai desain.
-
 export default function MobileMenu() {
   const [open, setOpen] = useState(false);
 
@@ -24,15 +22,31 @@ export default function MobileMenu() {
       </button>
       {open ? (
         <nav className={styles.menu} aria-label="Navigasi mobile">
-          {navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navigation.map((item) =>
+            item.children?.length ? (
+              <div key={item.href} className={styles.subGroup}>
+                <span className={styles.subGroupLabel}>{item.label}</span>
+                {item.children.map((sub) => (
+                  <Link
+                    key={sub.href}
+                    href={sub.href}
+                    className={styles.subLink}
+                    onClick={() => setOpen(false)}
+                  >
+                    {sub.label}
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </Link>
+            )
+          )}
           <a
             href={siteConfig.whatsappUrl}
             target="_blank"

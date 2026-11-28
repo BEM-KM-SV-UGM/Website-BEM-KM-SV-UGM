@@ -8,45 +8,13 @@ import Button from "@/components/ui/Button";
 import { navigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import styles from "./Navbar.module.css";
-import { ChatSquareCallIcon } from '@solar-icons/react/bold-duotone/chat-square-call'
+import { ChatSquareCallIcon } from "@solar-icons/react/bold-duotone/chat-square-call";
 
 function isActive(pathname, href) {
   if (href === "/") {
     return pathname === "/";
   }
   return pathname.startsWith(href);
-}
-
-function ChatIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path
-        d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z"
-        fill="currentColor"
-        opacity="0.25"
-      />
-      <path
-        d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8 9.5V12.5M12 7.5V14.5M16 9.5V12.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }
 
 export default function Navbar() {
@@ -69,17 +37,72 @@ export default function Navbar() {
             <span className={styles.brandSubtitle}>{siteConfig.subtitle}</span>
           </div>
         </Link>
+
         <nav className={styles.nav} aria-label="Navigasi utama">
-          {navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={isActive(pathname, item.href) ? styles.active : styles.link}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navigation.map((item) => {
+            const active = isActive(pathname, item.href);
+
+            if (item.children?.length) {
+              return (
+                <div key={item.href} className={styles.dropdownGroup}>
+                  <Link
+                    href={item.href}
+                    className={`${active ? styles.active : styles.link} ${styles.dropdownTrigger}`}
+                    aria-haspopup="true"
+                  >
+                    <span>{item.label}</span>
+                    <svg
+                      className={styles.chevron}
+                      width="12"
+                      height="8"
+                      viewBox="0 0 12 8"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M1 1.5L6 6.5L11 1.5"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </Link>
+
+                  <div className={styles.dropdownMenuWrap}>
+                    <ul className={styles.dropdownMenu} role="menu" aria-label={item.label}>
+                      {item.children.map((sub) => {
+                        const subActive = pathname === sub.href || pathname.startsWith(`${sub.href}/`);
+                        return (
+                          <li key={sub.href} role="none">
+                            <Link
+                              href={sub.href}
+                              role="menuitem"
+                              className={`${styles.dropdownItem} ${subActive ? styles.dropdownItemActive : ""}`}
+                            >
+                              {sub.label}
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={active ? styles.active : styles.link}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
+
         <div className={styles.actions}>
           <Button
             href={siteConfig.whatsappUrl}
@@ -96,4 +119,3 @@ export default function Navbar() {
     </header>
   );
 }
-

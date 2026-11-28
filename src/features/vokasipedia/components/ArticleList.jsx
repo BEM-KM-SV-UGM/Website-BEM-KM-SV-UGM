@@ -88,7 +88,12 @@ export default function ArticleList({ initialArticles, divisions }) {
   };
 
   return (
-    <section className={styles.section} aria-label="Daftar artikel">
+    <section
+      id="artikel"
+      className={styles.section}
+      style={{ scrollMarginTop: "96px" }}
+      aria-label="Daftar artikel"
+    >
       <div className={`container ${styles.inner}`}>
         <ArticleFilter
           divisions={divisions}
@@ -126,6 +131,7 @@ export default function ArticleList({ initialArticles, divisions }) {
                 chips={[article.ministry, article.division].filter(Boolean)}
                 title={article.title}
                 excerpt={article.excerpt}
+                date={article.date}
                 href={`/vokasipedia/${article.slug}`}
               />
             ))}

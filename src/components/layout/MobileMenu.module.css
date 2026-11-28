@@ -27,6 +27,25 @@
   text-decoration: none;
 }
 
+.subGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.subGroupLabel {
+  padding: var(--spacing-2) 0 var(--spacing-1);
+  color: var(--neutral-800);
+  font-size: var(--text-b4);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.subLink {
+  padding-left: var(--spacing-4) !important;
+  font-weight: 500;
+}
+
 @media (max-width: 1080px) {
   .wrapper {
     display: block;

@@ -1,32 +1,116 @@
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-  gap: var(--spacing-2);
+  background-color: var(--neutral-100);
+  border: var(--stroke-0) solid var(--neutral-500);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-e2);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.tagWrapper {
-  margin-bottom: var(--spacing-1);
+.cardClickable {
+  cursor: pointer;
 }
 
-.name {
-  font-size: 1.15rem;
+.cardClickable:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-e3);
+  border-color: var(--primary-200);
+}
+
+.cardClickable:hover .title {
+  color: var(--primary-400);
+}
+
+.cardClickable:hover .actionLink {
+  color: var(--primary-500);
+  gap: 9px;
+}
+
+.cardClickable:hover .actionIcon {
+  transform: translate(2px, -2px);
+}
+
+.logoArea {
+  width: 100%;
+  padding: var(--spacing-6);
+  background: linear-gradient(180deg, var(--neutral-200) 0%, var(--neutral-400) 100%);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoFrame {
+  position: relative;
+  width: 100%;
+  height: 148px;
+}
+
+.logoImg {
+  object-fit: contain;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-5) var(--spacing-6) var(--spacing-6);
+  flex-grow: 1;
+}
+
+.chipRow {
+  display: flex;
+  align-items: center;
+}
+
+.title {
+  font-size: var(--text-b2);
+  line-height: var(--lh-b2);
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--neutral-1000);
   margin: 0;
-  line-height: 1.4;
+  transition: color 0.15s ease;
 }
 
-.subtitle {
-  font-size: 0.85rem;
-  color: var(--color-primary);
+.footer {
+  margin-top: auto;
+  padding-top: var(--spacing-3);
+  border-top: var(--stroke-0) solid var(--neutral-500);
+  display: flex;
+  align-items: center;
+}
+
+.actionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-b3);
+  line-height: var(--lh-b3);
   font-weight: 600;
-  margin: 0;
+  color: var(--primary-400);
+  text-decoration: none;
+  transition: gap 0.2s ease, color 0.15s ease;
 }
 
-.description {
-  font-size: 0.925rem;
-  color: var(--color-text-muted);
-  line-height: 1.5;
-  margin-top: var(--spacing-2);
+.stretchedLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.actionIcon {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.unavailable {
+  font-size: var(--text-b3);
+  line-height: var(--lh-b3);
+  color: var(--neutral-700);
+  font-weight: 500;
 }

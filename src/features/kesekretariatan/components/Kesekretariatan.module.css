@@ -209,8 +209,143 @@
 .badgeRow {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.badgeMeta {
+  display: flex;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+/* ---- Custom Cabinet Dropdown ---- */
+.cabinetDropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.cabinetDropdownTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 10px;
+  border: 1px solid var(--neutral-600);
+  border-radius: var(--radius-2);
+  background-color: var(--neutral-100);
+  color: var(--neutral-1000);
+  font-family: inherit;
+  font-size: var(--text-b3);
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.cabinetDropdownTrigger:hover,
+.cabinetDropdownTrigger:focus-visible {
+  border-color: var(--primary-400);
+  box-shadow: 0 0 0 3px var(--primary-10);
+}
+
+.cabinetDropdownLogo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.cabinetDropdownLabel {
+  flex: 1;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cabinetDropdownChevron {
+  color: var(--neutral-800);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.cabinetDropdownChevronOpen {
+  transform: rotate(180deg);
+}
+
+.cabinetDropdownMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 200;
+  min-width: 260px;
+  background-color: var(--neutral-100);
+  border: 1px solid var(--neutral-600);
+  border-radius: var(--radius-2);
+  box-shadow: 0 8px 24px -4px rgba(43, 71, 116, 0.15);
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.cabinetDropdownItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-1);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.cabinetDropdownItem:hover {
+  background-color: var(--neutral-300);
+}
+
+.cabinetDropdownItemActive {
+  background-color: var(--primary-10);
+}
+
+.cabinetDropdownItemActive:hover {
+  background-color: var(--primary-100);
+}
+
+.cabinetDropdownItemLogo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.cabinetDropdownItemText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cabinetDropdownItemName {
+  font-size: var(--text-b3);
+  font-weight: 600;
+  color: var(--neutral-1000);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cabinetDropdownItemPeriod {
+  font-size: var(--text-b4);
+  color: var(--neutral-800);
+  white-space: nowrap;
 }
 
 .statusChip {
@@ -455,6 +590,38 @@
   border-radius: 4px;
   min-height: 868px;
   width: 100%;
+}
+
+/* LPJ Empty State */
+.lpjEmptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3, 12px);
+  padding: var(--spacing-10, 56px) var(--spacing-6, 24px);
+  text-align: center;
+}
+
+.lpjEmptyIcon {
+  font-size: 48px;
+  line-height: 1;
+  opacity: 0.5;
+}
+
+.lpjEmptyTitle {
+  color: var(--neutral-900, #47548C);
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.lpjEmptyDesc {
+  color: var(--neutral-800, #7085AE);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 400px;
+  margin: 0;
 }
 
 /* ------- 6. Responsivitas (Tablet & Mobile)------------ */

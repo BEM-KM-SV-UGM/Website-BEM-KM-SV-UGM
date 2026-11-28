@@ -7,9 +7,9 @@ import Button from "@/components/ui/Button";
 import { homeContent } from "../data/home";
 import styles from "./FaqSection.module.css";
 
-export default function FaqSection() {
+export default function FaqSection({ items = [] }) {
   const [openId, setOpenId] = useState(null);
-  const { title, subtitle, ctaLabel, ctaHref, items } = homeContent.faq;
+  const { title, subtitle, ctaLabel, ctaHref } = homeContent.faq;
 
   const toggleItem = (id) => {
     setOpenId((prev) => (prev === id ? null : id));

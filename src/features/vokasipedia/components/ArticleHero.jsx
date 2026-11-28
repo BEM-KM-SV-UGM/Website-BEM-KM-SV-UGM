@@ -7,7 +7,7 @@ import Chip from "@/components/ui/Chip";
 import { ArrowRightUpIcon } from "@solar-icons/react/line-duotone/arrow-right-up";
 import styles from "./ArticleHero.module.css";
 
-const AUTOPLAY_MS = 6000;
+const AUTOPLAY_MS = 3000;
 
 // Hero carousel Vokasipedia: menampilkan artikel unggulan satu per satu.
 // Berpindah otomatis, berhenti saat di-hover/fokus, dan menghormati
@@ -35,7 +35,9 @@ export default function ArticleHero({ articles = [] }) {
 
   return (
     <section
+      id="sorotan"
       className={styles.hero}
+      style={{ scrollMarginTop: "96px" }}
       aria-roledescription="carousel"
       aria-label="Artikel pilihan Vokasipedia"
       onMouseEnter={() => setPaused(true)}

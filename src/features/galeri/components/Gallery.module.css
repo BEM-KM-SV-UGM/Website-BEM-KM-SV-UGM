@@ -1,0 +1,268 @@
+/* Galeri page — sesuai design system BEM KM SV UGM */
+
+/* ---- Hero ---- */
+.heroSection {
+  background-color: var(--neutral-100);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+  padding-block: var(--spacing-9) var(--spacing-8);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--lh-h3);
+  font-weight: 700;
+  color: var(--primary-400);
+  letter-spacing: -0.5px;
+}
+
+.heroDesc {
+  margin: 0;
+  font-size: var(--text-b1);
+  line-height: var(--lh-b1);
+  color: var(--neutral-900);
+  max-width: 640px;
+}
+
+/* ---- Gallery Section ---- */
+.gallerySection {
+  padding-block: var(--spacing-9);
+  background-color: var(--neutral-200);
+}
+
+/* Filter bar */
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--spacing-7);
+}
+
+.filterLabel {
+  font-size: var(--text-b3);
+  font-weight: 600;
+  color: var(--neutral-800);
+  flex-shrink: 0;
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: var(--stroke-0) solid var(--neutral-500);
+  background-color: var(--neutral-100);
+  font-size: var(--text-b3);
+  font-weight: 500;
+  color: var(--neutral-900);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.filterChip:hover {
+  border-color: var(--primary-300);
+  color: var(--primary-400);
+}
+
+.filterChipActive {
+  background-color: var(--primary-400);
+  border-color: var(--primary-400);
+  color: var(--neutral-100);
+}
+
+.filterChipActive:hover {
+  background-color: var(--primary-500);
+  border-color: var(--primary-500);
+  color: var(--neutral-100);
+}
+
+/* Masonry grid */
+.grid {
+  columns: 4;
+  column-gap: var(--spacing-5);
+}
+
+.gridItem {
+  break-inside: avoid;
+  margin-bottom: var(--spacing-5);
+  display: block;
+  cursor: pointer;
+  border-radius: var(--radius-lg, 12px);
+  overflow: hidden;
+  position: relative;
+  background-color: var(--neutral-400);
+}
+
+.gridItem:hover .gridOverlay {
+  opacity: 1;
+}
+
+.gridImg {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.gridItem:hover .gridImg {
+  transform: scale(1.03);
+}
+
+.gridOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(23, 77, 218, 0.7) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--spacing-4);
+}
+
+.gridOverlayText {
+  color: var(--neutral-100);
+  font-size: var(--text-b3);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.gridOverlayCat {
+  font-size: var(--text-b4, 12px);
+  font-weight: 400;
+  opacity: 0.8;
+  display: block;
+  margin-top: 2px;
+}
+
+/* Empty state */
+.emptyState {
+  text-align: center;
+  padding: var(--spacing-9);
+  color: var(--neutral-800);
+}
+
+.emptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--neutral-700);
+  margin-bottom: var(--spacing-4);
+}
+
+.emptyText {
+  font-size: var(--text-b1);
+  margin: 0;
+}
+
+/* ---- Lightbox ---- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.18s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.lightboxInner {
+  position: relative;
+  max-width: min(90vw, 1000px);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.lightboxImg {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  border-radius: var(--radius-lg, 12px);
+}
+
+.lightboxCaption {
+  color: var(--neutral-100);
+  font-size: var(--text-b2);
+  text-align: center;
+  max-width: 600px;
+}
+
+.lightboxClose {
+  position: absolute;
+  top: -44px;
+  right: 0;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: var(--neutral-100);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 20px;
+  transition: background-color 0.15s;
+}
+
+.lightboxClose:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* Nav arrows */
+.lightboxNav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: var(--neutral-100);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 22px;
+  transition: background-color 0.15s;
+  z-index: 1000;
+}
+
+.lightboxNav:hover {
+  background: rgba(255,255,255,0.22);
+}
+
+.lightboxPrev { left: 24px; }
+.lightboxNext { right: 24px; }
+
+/* ---- Responsive ---- */
+@media (max-width: 1200px) {
+  .grid { columns: 3; }
+}
+
+@media (max-width: 768px) {
+  .grid { columns: 2; }
+  .lightboxNav { display: none; }
+}
+
+@media (max-width: 480px) {
+  .grid { columns: 1; }
+}

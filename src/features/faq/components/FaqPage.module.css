@@ -1,0 +1,304 @@
+/* Halaman FAQ — sesuai design system BEM KM SV UGM */
+
+/* ---- Hero ---- */
+.heroSection {
+  background-color: var(--neutral-100);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+  padding-block: var(--spacing-9) var(--spacing-8);
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--spacing-9);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--lh-h3);
+  font-weight: 700;
+  color: var(--primary-400);
+  letter-spacing: -0.5px;
+}
+
+.heroDesc {
+  margin: 0;
+  font-size: var(--text-b1);
+  line-height: var(--lh-b1);
+  color: var(--neutral-900);
+  max-width: 600px;
+}
+
+.heroIllustration {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-10) 0%, var(--secondary-10) 100%);
+  color: var(--primary-400);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ---- FAQ Content ---- */
+.faqSection {
+  padding-block: var(--spacing-9);
+  background-color: var(--neutral-300);
+}
+
+.contentWrap {
+  max-width: 900px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+/* Search Bar */
+.searchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: var(--spacing-4);
+  color: var(--neutral-700);
+  pointer-events: none;
+  display: flex;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 14px var(--spacing-4) 14px 48px;
+  border-radius: var(--radius-3);
+  border: var(--stroke-0) solid var(--neutral-500);
+  background-color: var(--neutral-100);
+  font-family: inherit;
+  font-size: var(--text-b2);
+  color: var(--neutral-1000);
+  box-shadow: var(--shadow-e1);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.searchInput::placeholder {
+  color: var(--neutral-700);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--primary-400);
+  box-shadow: 0 0 0 3px var(--primary-10);
+}
+
+.countText {
+  margin: 0;
+  font-size: var(--text-b3);
+  color: var(--neutral-800);
+}
+
+/* Accordion List */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.card {
+  background-color: var(--neutral-100);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-e1);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-e2);
+}
+
+.trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-5) var(--spacing-6);
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.accentBar {
+  width: 4px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background-color: var(--secondary-500);
+  flex-shrink: 0;
+}
+
+.question {
+  flex: 1;
+  font-size: var(--text-b1);
+  line-height: var(--lh-b1);
+  font-weight: 600;
+  color: var(--neutral-1000);
+}
+
+.chevron {
+  color: var(--primary-400);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.answer {
+  padding: 0 var(--spacing-6) var(--spacing-5) calc(var(--spacing-6) + 4px + var(--spacing-3));
+  font-size: var(--text-b2);
+  line-height: var(--lh-b2);
+  color: var(--neutral-900);
+}
+
+.answer p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+/* Empty State */
+.emptyState {
+  background-color: var(--neutral-100);
+  border-radius: var(--radius-3);
+  padding: var(--spacing-9);
+  text-align: center;
+  color: var(--neutral-800);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3);
+  box-shadow: var(--shadow-e1);
+}
+
+.emptyIcon {
+  color: var(--neutral-700);
+}
+
+.emptyText {
+  margin: 0;
+  font-size: var(--text-b1);
+}
+
+/* Bottom CTA Banner */
+.ctaBanner {
+  margin-top: var(--spacing-4);
+  background-color: var(--neutral-100);
+  border: var(--stroke-0) solid var(--neutral-500);
+  border-radius: var(--radius-3);
+  padding: var(--spacing-6) var(--spacing-7);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-6);
+}
+
+.ctaBannerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.ctaBannerTitle {
+  margin: 0;
+  font-size: var(--text-h7);
+  line-height: var(--lh-h7);
+  font-weight: 700;
+  color: var(--neutral-1000);
+}
+
+.ctaBannerDesc {
+  margin: 0;
+  font-size: var(--text-b3);
+  color: var(--neutral-800);
+}
+
+.ctaBannerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  flex-shrink: 0;
+}
+
+.ctaPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: 10px 20px;
+  border-radius: var(--radius-3);
+  background-color: var(--primary-400);
+  color: var(--neutral-100);
+  font-size: var(--text-b3);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.ctaPrimary:hover {
+  background-color: var(--primary-500);
+  color: var(--neutral-100);
+}
+
+.ctaSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: 10px 20px;
+  border-radius: var(--radius-3);
+  border: var(--stroke-0) solid var(--primary-400);
+  background-color: transparent;
+  color: var(--primary-400);
+  font-size: var(--text-b3);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.ctaSecondary:hover {
+  background-color: var(--primary-10);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1024px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+  }
+  .heroIllustration {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .heroTitle {
+    font-size: var(--text-h5);
+    line-height: var(--lh-h5);
+  }
+  .ctaBanner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ctaBannerActions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}

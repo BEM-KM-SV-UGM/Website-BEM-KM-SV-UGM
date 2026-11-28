@@ -248,5 +248,13 @@ main {
   width: 100%;
   max-width: var(--container-width);
   margin-inline: auto;
-  padding-inline: 40px !important;
+  padding-inline: 72px !important;
+}
+
+
+@media (max-width: 768px) {
+  .container {
+    width: 100%;
+    padding-inline: var(--spacing-5);
+  }
 }

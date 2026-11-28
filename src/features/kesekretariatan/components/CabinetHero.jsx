@@ -12,9 +12,19 @@ export default function CabinetHero({ image, videoUrl, cabinet }) {
   const heroImage = image ?? cabinet?.heroImage;
   const rawVideoUrl = videoUrl ?? cabinet?.videoUrl;
 
-  // Validasi keamanan: hanya izinkan URL berbasis HTTPS terpercaya (mencegah javascript: URI / XSS)
-  const isSafeVideoUrl =
-    typeof rawVideoUrl === "string" && /^https:\/\//i.test(rawVideoUrl.trim());
+  // Validasi keamanan & konversi URL YouTube ke format embed
+  const rawTrimmed = typeof rawVideoUrl === "string" ? rawVideoUrl.trim() : "";
+  const isSafeVideoUrl = /^https:\/\//i.test(rawTrimmed);
+  let embedVideoUrl = rawTrimmed;
+  if (isSafeVideoUrl) {
+    const ytWatch = rawTrimmed.match(/youtube\.com\/watch\?v=([^&]+)/i);
+    const ytShort = rawTrimmed.match(/youtu\.be\/([^?]+)/i);
+    const ytEmbed = rawTrimmed.match(/youtube\.com\/embed\/([^?]+)/i);
+    const youtubeId = ytWatch?.[1] || ytShort?.[1] || ytEmbed?.[1] || null;
+    if (youtubeId) {
+      embedVideoUrl = `https://www.youtube.com/embed/${youtubeId}`;
+    }
+  }
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -85,7 +95,7 @@ export default function CabinetHero({ image, videoUrl, cabinet }) {
             </button>
             <div className={styles.iframeWrapper}>
               <iframe
-                src={rawVideoUrl}
+                src={embedVideoUrl}
                 title="Video Profile Kabinet"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen

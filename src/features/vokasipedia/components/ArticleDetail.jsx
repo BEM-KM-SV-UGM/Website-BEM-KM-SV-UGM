@@ -91,9 +91,21 @@ export default function ArticleDetail({ article }) {
           {/* Judul — H-3 */}
           <h1 className={styles.title}>{article.title}</h1>
 
-          {/* Penulis — B-1 Neutral-800 */}
+          {/* Penulis & Tanggal — B-1 Neutral-800 */}
           <p className={styles.author}>
             Penulis: <span>{article.author}</span>
+            {article.date && (
+              <>
+                {" · "}
+                <time dateTime={article.date}>
+                  {new Date(article.date).toLocaleDateString("id-ID", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </time>
+              </>
+            )}
           </p>
 
           {/* Isi artikel — B-1 Neutral-900 */}

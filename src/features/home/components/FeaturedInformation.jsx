@@ -1,11 +1,12 @@
 import { ArrowRightUpIcon } from "@solar-icons/react/line-duotone/arrow-right-up";
 import Button from "@/components/ui/Button";
 import ArticleCard from "@/components/ui/ArticleCard";
-import { articles } from "@/features/vokasipedia/data/articles";
+import { getArticles } from "@/features/vokasipedia/services/article.service";
 import styles from "./FeaturedInformation.module.css";
 
-export default function FeaturedInformation() {
-  const latestArticles = articles.slice(0, 3);
+export default async function FeaturedInformation() {
+  const allArticles = await getArticles();
+  const latestArticles = allArticles.slice(0, 3);
 
   return (
     <section className={`container ${styles.section}`} aria-labelledby="vokasipedia-section-title">
@@ -42,6 +43,7 @@ export default function FeaturedInformation() {
             chips={[article.ministry, article.division].filter(Boolean)}
             title={article.title}
             excerpt={article.excerpt}
+            date={article.date}
             href={`/vokasipedia/${article.slug}`}
           />
         ))}

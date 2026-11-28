@@ -1,0 +1,18 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main {
+  flex: 1;
+  margin-left: 256px;
+  background-color: var(--neutral-300);
+  min-height: 100vh;
+  padding: var(--spacing-8) var(--spacing-8);
+}
+
+/* Login page has no sidebar */
+.shell:not(:has(aside)) .main {
+  margin-left: 0;
+  padding: 0;
+}

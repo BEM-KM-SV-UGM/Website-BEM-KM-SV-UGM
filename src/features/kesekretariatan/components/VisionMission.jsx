@@ -2,7 +2,12 @@ import styles from "./Kesekretariatan.module.css";
 
 export default function VisionMission({ vision, missions = [] }) {
   return (
-    <section className={`container ${styles.visionMissionSection}`} aria-label="Visi dan Misi Kabinet">
+    <section
+      id="visi-misi"
+      className={`container ${styles.visionMissionSection}`}
+      style={{ scrollMarginTop: "96px" }}
+      aria-label="Visi dan Misi Kabinet"
+    >
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>Visi &amp; Misi</h2>
         <p className={styles.sectionSubtitle}>

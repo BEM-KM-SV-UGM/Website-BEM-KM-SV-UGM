@@ -3,16 +3,19 @@ import About from "./About";
 import FeaturedInformation from "./FeaturedInformation";
 import FaqSection from "./FaqSection";
 import FeaturedGallery from "./FeaturedGallery";
+import { getLatestFaqs } from "@/features/faq/services/faq.service";
 
 // Component utama homepage. Page di src/app/page.js hanya memanggil component ini.
 
-export default function HomePage() {
+export default async function HomePage() {
+  const latestFaqs = await getLatestFaqs(6);
+
   return (
     <>
       <Hero />
       <About />
       <FeaturedInformation />
-      <FaqSection />
+      <FaqSection items={latestFaqs} />
       {/* <FeaturedGallery /> */}
     </>
   );

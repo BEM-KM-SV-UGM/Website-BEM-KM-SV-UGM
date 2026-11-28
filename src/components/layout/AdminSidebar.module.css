@@ -1,0 +1,179 @@
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 256px;
+  background: linear-gradient(180deg, #1e3461 0%, var(--neutral-1000) 100%);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ── Brand ────────────────────────────────── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-5) var(--spacing-5) var(--spacing-5);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brandTitle {
+  font-size: var(--text-b2);
+  font-weight: 700;
+  color: var(--neutral-100);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.brandSub {
+  font-size: var(--text-b5);
+  font-weight: 600;
+  color: var(--primary-200);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── Section label ────────────────────────── */
+.navSection {
+  padding: var(--spacing-5) var(--spacing-4) var(--spacing-2);
+  font-size: var(--text-b5);
+  font-weight: 600;
+  color: var(--neutral-700);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── Nav ──────────────────────────────────── */
+.nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--spacing-3) var(--spacing-3);
+  overflow-y: auto;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: 10px var(--spacing-3);
+  border-radius: var(--radius-2);
+  font-size: var(--text-b3);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+  position: relative;
+}
+
+.link:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: var(--neutral-100);
+}
+
+.link.active {
+  background-color: rgba(23, 77, 218, 0.25);
+  color: var(--neutral-100);
+  font-weight: 600;
+}
+
+.link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+  background: var(--primary-300);
+}
+
+.icon {
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.link.active .icon,
+.link:hover .icon {
+  opacity: 1;
+}
+
+/* ── Footer ───────────────────────────────── */
+.sidebarFooter {
+  padding: var(--spacing-3) var(--spacing-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.userCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-2);
+  background-color: rgba(255, 255, 255, 0.06);
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.userCard:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.userName {
+  font-size: var(--text-b3);
+  font-weight: 700;
+  color: var(--neutral-100);
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userMeta {
+  font-size: var(--text-b5, 11px);
+  color: var(--primary-200);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logout {
+  margin: 0;
+}
+
+.logoutBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: 10px var(--spacing-3);
+  border-radius: var(--radius-2);
+  font-size: var(--text-b3);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.45);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  width: 100%;
+  text-align: left;
+}
+
+.logoutBtn:hover {
+  background-color: rgba(251, 55, 72, 0.12);
+  color: #ff6b7a;
+}

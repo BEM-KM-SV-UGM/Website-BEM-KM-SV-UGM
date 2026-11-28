@@ -34,6 +34,17 @@
   color: var(--primary-600);
 }
 
+.success,
+.green {
+  background-color: var(--green-10);
+  color: #148a4a;
+}
+
+.success:hover,
+.green:hover {
+  background-color: var(--green-100);
+}
+
 .outline {
   background-color: transparent;
   border: var(--stroke-0) solid var(--neutral-500);
