@@ -302,3 +302,58 @@
     flex-wrap: wrap;
   }
 }
+
+@media (max-width: 768px) {
+  .heroSection {
+    padding-block: var(--spacing-7) var(--spacing-6);
+  }
+
+  .heroDesc {
+    font-size: var(--text-b2);
+    line-height: var(--lh-b2);
+  }
+
+  .faqSection {
+    padding-block: var(--spacing-7);
+  }
+
+  .trigger {
+    padding: var(--spacing-4);
+  }
+
+  .question {
+    font-size: var(--text-b2);
+    line-height: var(--lh-b2);
+  }
+
+  .answer {
+    padding: 0 var(--spacing-4) var(--spacing-4) calc(var(--spacing-4) + 4px + var(--spacing-3));
+    font-size: var(--text-b3);
+    line-height: var(--lh-b3);
+  }
+
+  .ctaBanner {
+    padding: var(--spacing-5);
+  }
+
+  .emptyState {
+    padding: var(--spacing-7) var(--spacing-5);
+  }
+}
+
+@media (max-width: 480px) {
+  .heroTitle {
+    font-size: var(--text-h6);
+    line-height: var(--lh-h6);
+  }
+
+  .ctaBannerActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ctaPrimary,
+  .ctaSecondary {
+    justify-content: center;
+  }
+}

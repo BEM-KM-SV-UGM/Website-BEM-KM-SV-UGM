@@ -80,3 +80,22 @@
   font-size: 1rem;
   padding: 12px 24px;
 }
+
+@media (max-width: 768px) {
+  .wrapper {
+    max-width: 100%;
+  }
+
+  .serviceCard {
+    padding: var(--spacing-5);
+  }
+
+  .serviceTitle {
+    font-size: 1.25rem;
+  }
+
+  .submitBtn {
+    width: 100%;
+    justify-content: center;
+  }
+}

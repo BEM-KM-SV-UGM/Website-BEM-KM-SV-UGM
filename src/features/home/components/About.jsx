@@ -22,7 +22,7 @@ export default function About() {
   return (
     <section className={styles.section} aria-labelledby="cabinet-section-title">
       <div className={`container ${styles.grid}`}>
-        <div className={styles.media}>
+        <div className={styles.media} data-reveal="zoom">
           <Image
             src={image}
             alt={imageAlt}
@@ -33,7 +33,7 @@ export default function About() {
         </div>
 
         <div className={styles.content}>
-          <div className={styles.header}>
+          <div className={styles.header} data-reveal="right" style={{ "--reveal-delay": "120ms" }}>
             <h2 id="cabinet-section-title" className={styles.title}>
               {title}
             </h2>
@@ -50,9 +50,9 @@ export default function About() {
             </Button>
           </div>
 
-          <p className={styles.description}>{description}</p>
+          <p className={styles.description} data-reveal="up" style={{ "--reveal-delay": "220ms" }}>{description}</p>
 
-          <ul className={styles.highlights}>
+          <ul className={styles.highlights} data-reveal="stagger" style={{ "--reveal-delay": "300ms" }}>
             {highlights.map((item) => {
               const Icon = HIGHLIGHT_ICONS[item.icon];
               return (

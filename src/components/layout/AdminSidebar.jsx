@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Home2Icon } from "@solar-icons/react/line-duotone/home-2";
 import { ChatRoundQuestionMarkIcon } from "@solar-icons/react/line-duotone/chat-round-question-mark";
@@ -40,6 +41,27 @@ const NAV_ITEMS = [
 
 export default function AdminSidebar({ profile }) {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  // Drawer (mobile) otomatis tertutup saat pindah halaman.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  // Escape menutup drawer & body tidak ikut ter-scroll saat drawer terbuka.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   if (pathname === "/admin/login") return null;
 
@@ -47,7 +69,34 @@ export default function AdminSidebar({ profile }) {
   const visibleNav = NAV_ITEMS.filter((item) => item.roles.includes(role));
 
   return (
-    <aside className={styles.sidebar}>
+    <>
+      {/* Top bar khusus mobile/tablet */}
+      <header className={styles.mobileBar}>
+        <button
+          type="button"
+          className={styles.menuBtn}
+          aria-label={open ? "Tutup menu admin" : "Buka menu admin"}
+          aria-expanded={open}
+          aria-controls="admin-sidebar"
+          onClick={() => setOpen((previous) => !previous)}
+        >
+          <span className={`${styles.burger} ${open ? styles.burgerOpen : ""}`} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+        </button>
+        <Link href="/admin" className={styles.mobileBrand}>
+          <Image src="/icons/Logo.webp" alt="Logo BEM KM SV UGM" width={28} height={28} />
+          <span className={styles.mobileBrandText}>Admin Panel</span>
+        </Link>
+      </header>
+
+      {open && (
+        <div className={styles.backdrop} onClick={() => setOpen(false)} aria-hidden="true" />
+      )}
+
+    <aside id="admin-sidebar" className={`${styles.sidebar} ${open ? styles.sidebarOpen : ""}`}>
       <div className={styles.brand}>
         <Image src="/icons/Logo.webp" alt="Logo BEM KM SV UGM" width={36} height={36} />
         <div className={styles.brandText}>
@@ -93,5 +142,6 @@ export default function AdminSidebar({ profile }) {
         </form>
       </div>
     </aside>
+    </>
   );
 }

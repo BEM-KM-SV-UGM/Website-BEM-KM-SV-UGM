@@ -149,8 +149,7 @@ export default async function AdminDashboardPage() {
       </header>
 
       <div
-        className={styles.statGrid}
-        style={isEditor ? { gridTemplateColumns: "repeat(3, 1fr)" } : undefined}
+        className={`${styles.statGrid} ${isEditor ? styles.statGrid3 : ""}`}
       >
         {statCards.map(({ label, value, sub, href, accent }) => (
           <Link key={label} href={href} className={`${styles.statCard} ${styles[`accent_${accent}`]}`}>

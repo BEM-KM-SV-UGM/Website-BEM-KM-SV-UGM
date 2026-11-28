@@ -1,13 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { navigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import styles from "./MobileMenu.module.css";
 
+function isActive(pathname, href) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export default function MobileMenu() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  // Tutup menu setiap kali halaman berganti.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  // Tutup dengan tombol Escape & kunci scroll body saat menu terbuka.
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   return (
     <div className={styles.wrapper}>
@@ -15,48 +44,60 @@ export default function MobileMenu() {
         type="button"
         className={styles.toggle}
         aria-expanded={open}
-        aria-label="Buka menu navigasi"
+        aria-controls="mobile-nav"
+        aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"}
         onClick={() => setOpen((previous) => !previous)}
       >
-        Menu
+        <span className={`${styles.burger} ${open ? styles.burgerOpen : ""}`} aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
       </button>
+
       {open ? (
-        <nav className={styles.menu} aria-label="Navigasi mobile">
-          {navigation.map((item) =>
-            item.children?.length ? (
-              <div key={item.href} className={styles.subGroup}>
-                <span className={styles.subGroupLabel}>{item.label}</span>
-                {item.children.map((sub) => (
-                  <Link
-                    key={sub.href}
-                    href={sub.href}
-                    className={styles.subLink}
-                    onClick={() => setOpen(false)}
-                  >
-                    {sub.label}
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-              </Link>
-            )
-          )}
-          <a
-            href={siteConfig.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setOpen(false)}
-            style={{ fontWeight: 600, color: "var(--color-primary)" }}
-          >
-            Narahubung (WhatsApp)
-          </a>
-        </nav>
+        <>
+          <div className={styles.backdrop} onClick={() => setOpen(false)} aria-hidden="true" />
+          <nav id="mobile-nav" className={styles.menu} aria-label="Navigasi mobile">
+            {navigation.map((item) =>
+              item.children?.length ? (
+                <div key={item.href} className={styles.subGroup}>
+                  <span className={styles.subGroupLabel}>{item.label}</span>
+                  {item.children.map((sub) => (
+                    <Link
+                      key={sub.href}
+                      href={sub.href}
+                      className={`${styles.link} ${styles.subLink} ${
+                        isActive(pathname, sub.href) ? styles.linkActive : ""
+                      }`}
+                      onClick={() => setOpen(false)}
+                    >
+                      {sub.label}
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`${styles.link} ${isActive(pathname, item.href) ? styles.linkActive : ""}`}
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
+            <a
+              href={siteConfig.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className={styles.contactBtn}
+            >
+              Narahubung (WhatsApp)
+            </a>
+          </nav>
+        </>
       ) : null}
     </div>
   );

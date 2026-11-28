@@ -288,3 +288,12 @@
     transition: none;
   }
 }
+@media (max-width: 480px) {
+  .toolbar {
+    gap: var(--spacing-2);
+  }
+
+  .searchInput {
+    height: 44px;
+  }
+}

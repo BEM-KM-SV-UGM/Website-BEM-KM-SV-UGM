@@ -114,3 +114,17 @@
   color: var(--neutral-700);
   font-weight: 500;
 }
+
+@media (max-width: 560px) {
+  .logoArea {
+    padding: var(--spacing-5);
+  }
+
+  .logoFrame {
+    height: 120px;
+  }
+
+  .body {
+    padding: var(--spacing-4) var(--spacing-5) var(--spacing-5);
+  }
+}

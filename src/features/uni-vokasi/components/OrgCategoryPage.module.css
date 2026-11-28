@@ -205,3 +205,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 480px) {
+  .title {
+    font-size: var(--text-h6);
+    line-height: var(--lh-h6);
+  }
+
+  .grid {
+    gap: var(--spacing-4);
+  }
+
+  .logoCarouselFrame {
+    width: 96px;
+    height: 96px;
+  }
+
+  .logoCarouselImg {
+    padding: 10px;
+  }
+}

@@ -88,3 +88,9 @@
   background-color: rgba(251, 55, 72, 0.18);
   border-color: var(--red-100);
 }
+
+@media (max-width: 640px) {
+  .actionBtn {
+    padding: 8px 12px;
+  }
+}

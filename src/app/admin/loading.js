@@ -5,8 +5,8 @@ export default function Loading() {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <div>
-          <div style={{ height: 32, width: 180, background: "var(--neutral-500)", borderRadius: "var(--radius-2)", marginBottom: 8 }} />
-          <div style={{ height: 16, width: 300, background: "var(--neutral-400)", borderRadius: "var(--radius-1)" }} />
+          <div style={{ height: 32, width: 180, maxWidth: "100%", background: "var(--neutral-500)", borderRadius: "var(--radius-2)", marginBottom: 8 }} />
+          <div style={{ height: 16, width: 300, maxWidth: "100%", background: "var(--neutral-400)", borderRadius: "var(--radius-1)" }} />
         </div>
       </div>
       <div className={styles.statGrid}>

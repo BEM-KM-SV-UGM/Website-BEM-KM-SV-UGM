@@ -177,3 +177,124 @@
   background-color: rgba(251, 55, 72, 0.12);
   color: #ff6b7a;
 }
+
+/* ── Mobile top bar & drawer ──────────────── */
+.mobileBar,
+.backdrop {
+  display: none;
+}
+
+.menuBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-2);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--neutral-100);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.burger {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 18px;
+  height: 12px;
+}
+
+.burger span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.burgerOpen span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.burgerOpen span:nth-child(2) {
+  opacity: 0;
+}
+
+.burgerOpen span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+.mobileBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.mobileBrandText {
+  font-size: var(--text-b2);
+  font-weight: 700;
+  color: var(--neutral-100);
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .mobileBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding: 0 var(--spacing-4);
+    background: linear-gradient(90deg, #1e3461 0%, var(--neutral-1000) 100%);
+    box-shadow: 0 2px 8px rgba(4, 20, 104, 0.15);
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: rgba(4, 20, 104, 0.45);
+    animation: fadeIn 0.15s ease-out;
+  }
+
+  /* Sidebar menjadi drawer yang meluncur dari kiri. */
+  .sidebar {
+    width: min(280px, 85vw);
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: none;
+  }
+
+  .sidebarOpen {
+    transform: translateX(0);
+    box-shadow: 0 0 40px rgba(4, 20, 104, 0.35);
+  }
+
+  .link,
+  .logoutBtn {
+    padding-block: 12px;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .burger span {
+    transition: none;
+  }
+}

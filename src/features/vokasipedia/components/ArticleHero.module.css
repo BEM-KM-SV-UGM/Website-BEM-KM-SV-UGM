@@ -246,3 +246,25 @@
     transform: none;
   }
 }
+
+@media (max-width: 480px) {
+  .hero {
+    height: 420px;
+  }
+
+  .title {
+    font-size: var(--text-h7);
+    line-height: var(--lh-h7);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

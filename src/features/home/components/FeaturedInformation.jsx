@@ -10,7 +10,7 @@ export default async function FeaturedInformation() {
 
   return (
     <section className={`container ${styles.section}`} aria-labelledby="vokasipedia-section-title">
-      <div className={styles.header}>
+      <div className={styles.header} data-reveal="up">
         <div className={styles.headingGroup}>
           <h2 id="vokasipedia-section-title" className={styles.title}>
             VokasiPedia
@@ -34,7 +34,7 @@ export default async function FeaturedInformation() {
         </Button>
       </div>
 
-      <div className={styles.grid}>
+      <div className={styles.grid} data-reveal="stagger" style={{ "--reveal-delay": "150ms" }}>
         {latestArticles.map((article) => (
           <ArticleCard
             key={article.id}

@@ -311,3 +311,64 @@
   .statGrid { grid-template-columns: 1fr 1fr; }
   .sidePanel { grid-template-columns: 1fr; }
 }
+
+/* Editor hanya punya 3 kartu statistik. */
+.statGrid3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 1200px) {
+  .statGrid3 { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .statGrid3 { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .page {
+    gap: var(--spacing-5);
+  }
+
+  .pageTitle {
+    font-size: var(--text-h7);
+    line-height: var(--lh-h7);
+  }
+
+  .statGrid,
+  .statGrid3 {
+    gap: var(--spacing-3);
+  }
+
+  .statCard {
+    padding: var(--spacing-4);
+  }
+
+  .statValue {
+    font-size: var(--text-h6);
+  }
+
+  .cardHead {
+    padding: var(--spacing-4);
+  }
+
+  .table {
+    min-width: 560px;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--spacing-3);
+  }
+
+  .moduleItem {
+    padding: var(--spacing-3) var(--spacing-4);
+  }
+}
+
+@media (max-width: 360px) {
+  .statGrid,
+  .statGrid3 {
+    grid-template-columns: 1fr;
+  }
+}

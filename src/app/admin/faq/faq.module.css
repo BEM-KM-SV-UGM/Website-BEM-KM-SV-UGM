@@ -468,3 +468,99 @@
 .deleteBtn:hover { color: var(--red-200); }
 
 .linkBtn:disabled, .deleteBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Responsive (tablet & mobile) ────────── */
+@media (max-width: 900px) {
+  .grid2,
+  .grid2n {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    gap: var(--spacing-5);
+  }
+
+  .header {
+    align-items: stretch;
+    padding-bottom: var(--spacing-4);
+  }
+
+  .header > * {
+    width: 100%;
+  }
+
+  .title {
+    font-size: var(--text-h7);
+    line-height: var(--lh-h7);
+  }
+
+  .cardHead {
+    padding: var(--spacing-4);
+    align-items: flex-start;
+  }
+
+  .formBody {
+    padding: var(--spacing-4);
+    gap: var(--spacing-4);
+  }
+
+  .formFooter {
+    padding: var(--spacing-3) var(--spacing-4);
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btnGroup {
+    width: 100%;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .btnPrimary,
+  .btnSecondary {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  /* Hindari auto-zoom iOS saat fokus input (font >= 16px). */
+  .input,
+  .textarea,
+  .select,
+  .search {
+    font-size: 16px;
+  }
+
+  .listHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  /* Tabel tetap utuh & bisa digeser horizontal. */
+  .table {
+    min-width: 640px;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--spacing-3);
+  }
+
+  .actionsCell {
+    gap: var(--spacing-4);
+  }
+
+  .linkBtn,
+  .deleteBtn {
+    padding: 6px 0;
+  }
+
+  .empty {
+    padding: var(--spacing-7) var(--spacing-4);
+  }
+}

@@ -200,3 +200,30 @@
     display: none;
   }
 }
+
+@media (max-width: 768px) {
+  .inner {
+    min-height: 64px;
+    gap: var(--spacing-3);
+  }
+
+  .logoImage {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brandTitle {
+    font-size: var(--text-b3);
+  }
+
+  /* Tombol Narahubung dipindah ke dalam menu mobile. */
+  .narahubungBtn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .brandSubtitle {
+    display: none;
+  }
+}

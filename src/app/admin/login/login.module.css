@@ -104,3 +104,20 @@
 
 .btn:hover { background-color: var(--primary-500); }
 .btn:active { background-color: var(--primary-600); }
+
+@media (max-width: 480px) {
+  .shell {
+    padding: var(--spacing-4);
+    align-items: flex-start;
+    padding-top: var(--spacing-9);
+  }
+
+  .card {
+    padding: var(--spacing-7) var(--spacing-5);
+    border-radius: var(--radius-4);
+  }
+
+  .input {
+    font-size: 16px;
+  }
+}

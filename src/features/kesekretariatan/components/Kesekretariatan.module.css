@@ -719,3 +719,141 @@
     min-height: 320px;
   }
 }
+
+/* ------- 7. Mobile tambahan ------------ */
+@media (max-width: 768px) {
+  .profileSection,
+  .visionMissionSection,
+  .lpjSection {
+    padding-top: var(--spacing-7);
+    padding-bottom: var(--spacing-7);
+  }
+
+  .profileLogo {
+    width: 200px;
+    max-height: 200px;
+  }
+
+  .logoPlaceholder {
+    width: 200px;
+    height: 200px;
+  }
+
+  .profileTitle {
+    line-height: 1.3;
+  }
+
+  .profileDesc,
+  .sectionSubtitle {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .profileDesc {
+    text-align: left;
+  }
+
+  .sectionHeader {
+    margin-bottom: var(--spacing-6);
+  }
+
+  .sectionTitle {
+    line-height: 1.3;
+  }
+
+  .blueCardTitle {
+    line-height: 1.4;
+  }
+
+  .blueCardContent,
+  .missionItem {
+    font-size: 15px;
+  }
+
+  .missionList {
+    padding-left: 20px;
+  }
+
+  /* Dropdown kabinet: tidak boleh melebihi lebar layar. */
+  .cabinetDropdown {
+    max-width: 100%;
+  }
+
+  .cabinetDropdownTrigger {
+    max-width: 100%;
+  }
+
+  .cabinetDropdownMenu {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    min-width: min(260px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .modalBackdrop {
+    padding: var(--spacing-3);
+  }
+
+  .closeBtn {
+    top: 8px;
+    right: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .heroSection {
+    height: 260px;
+  }
+
+  .profileLogo {
+    width: 160px;
+    max-height: 160px;
+  }
+
+  .logoPlaceholder {
+    width: 160px;
+    height: 160px;
+  }
+
+  .profileTitle {
+    font-size: 26px;
+  }
+
+  .sectionTitle {
+    font-size: 24px;
+  }
+
+  .blueCard {
+    padding: var(--spacing-5);
+    border-radius: var(--radius-4);
+  }
+
+  .blueCardTitle {
+    font-size: 20px;
+  }
+
+  .badgeRow {
+    flex-direction: column;
+    gap: var(--spacing-3);
+  }
+
+  .badgeMeta {
+    justify-content: center;
+  }
+
+  .lpjToolbar,
+  .lpjViewerContainer {
+    padding: var(--spacing-2);
+  }
+
+  .pdfPlaceholderPanel {
+    min-height: 260px;
+  }
+
+  .lpjEmptyState {
+    padding: var(--spacing-8) var(--spacing-4);
+  }
+}

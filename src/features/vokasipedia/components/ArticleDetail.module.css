@@ -292,3 +292,32 @@
     text-align: left;
   }
 }
+@media (max-width: 480px) {
+  .layout {
+    padding-block: var(--spacing-6);
+    gap: var(--spacing-8);
+  }
+
+  .title {
+    font-size: var(--text-h7);
+    line-height: var(--lh-h7);
+  }
+
+  .author,
+  .content {
+    font-size: var(--text-b2);
+    line-height: var(--lh-b2);
+  }
+
+  .content {
+    overflow-wrap: anywhere;
+  }
+
+  .content img {
+    height: auto;
+  }
+
+  .sidebarCardImage {
+    height: 180px;
+  }
+}

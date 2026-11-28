@@ -266,3 +266,79 @@
 @media (max-width: 480px) {
   .grid { columns: 1; }
 }
+
+@media (max-width: 768px) {
+  .heroSection {
+    padding-block: var(--spacing-7) var(--spacing-6);
+  }
+
+  .heroTitle {
+    font-size: var(--text-h5);
+    line-height: var(--lh-h5);
+  }
+
+  .heroDesc {
+    font-size: var(--text-b2);
+    line-height: var(--lh-b2);
+  }
+
+  .gallerySection {
+    padding-block: var(--spacing-7);
+  }
+
+  /* Filter kategori bisa digeser horizontal, tidak memakan banyak baris. */
+  .filterBar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--spacing-5));
+    padding-inline: var(--spacing-5);
+    padding-bottom: var(--spacing-1);
+    margin-bottom: var(--spacing-5);
+    scrollbar-width: none;
+  }
+
+  .filterBar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .grid {
+    column-gap: var(--spacing-3);
+  }
+
+  .gridItem {
+    margin-bottom: var(--spacing-3);
+  }
+
+  /* Di layar sentuh tidak ada hover: tampilkan caption selalu. */
+  .gridOverlay {
+    opacity: 1;
+    padding: var(--spacing-3);
+  }
+
+  .lightboxInner {
+    max-width: 94vw;
+  }
+
+  .lightboxClose {
+    top: -48px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .lightboxCaption {
+    font-size: var(--text-b3);
+    padding-inline: var(--spacing-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .heroTitle {
+    font-size: var(--text-h6);
+    line-height: var(--lh-h6);
+  }
+
+  .filterBar {
+    margin-inline: calc(-1 * var(--spacing-4));
+    padding-inline: var(--spacing-4);
+  }
+}

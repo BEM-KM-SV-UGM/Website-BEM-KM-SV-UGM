@@ -18,14 +18,14 @@ export default function FaqSection({ items = [] }) {
   return (
     <section className={styles.section} aria-labelledby="faq-section-title">
       <div className="container">
-        <div className={styles.header}>
+        <div className={styles.header} data-reveal="up">
           <h2 id="faq-section-title" className={styles.title}>
             {title}
           </h2>
           <p className={styles.subtitle}>{subtitle}</p>
         </div>
 
-        <div className={styles.grid}>
+        <div className={styles.grid} data-reveal="stagger" style={{ "--reveal-delay": "120ms" }}>
           {items.map((item) => {
             const isOpen = openId === item.id;
             return (
@@ -59,7 +59,7 @@ export default function FaqSection({ items = [] }) {
           })}
         </div>
 
-        <div className={styles.actions}>
+        <div className={styles.actions} data-reveal="up" style={{ "--reveal-delay": "200ms" }}>
           <Button href={ctaHref} variant="primary" size="md" className={styles.cta}>
             <span className={styles.ctaInner}>
               <span>{ctaLabel}</span>

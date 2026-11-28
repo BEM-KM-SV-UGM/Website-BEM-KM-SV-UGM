@@ -133,3 +133,91 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 480px) {
+  .section {
+    padding-top: var(--spacing-8);
+    padding-bottom: var(--spacing-8);
+  }
+
+  .title {
+    font-size: var(--text-h6);
+    line-height: var(--lh-h6);
+  }
+}
+
+@media (max-width: 480px) {
+  .trigger {
+    padding: var(--spacing-4);
+  }
+
+  .answer {
+    padding: 0 var(--spacing-4) var(--spacing-4) calc(var(--spacing-4) + 4px + var(--spacing-3));
+  }
+}
+
+/* =============================================================
+   Efek interaksi tambahan (tanpa mengubah layout)
+   ============================================================= */
+
+.card {
+  position: relative;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.cardOpen {
+  box-shadow: var(--shadow-e2);
+}
+
+.accentBar {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+}
+
+.card:hover .accentBar,
+.cardOpen .accentBar {
+  transform: scaleY(1.35);
+  background-color: var(--primary-400);
+}
+
+.answer {
+  animation: answerIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes answerIn {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .accentBar {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .answer {
+    animation: none;
+  }
+}
+
+/* Panah CTA bergeser halus saat hover. */
+.ctaInner svg {
+  transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cta:hover .ctaInner svg {
+  translate: 2px -2px;
+}
