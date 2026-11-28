@@ -1,0 +1,278 @@
+/* Halaman Aduan Vokasi — sesuai design system BEM KM SV UGM */
+
+/* ---- Hero Section ---- */
+.heroSection {
+  background-color: var(--neutral-100);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+  padding-block: var(--spacing-9) var(--spacing-8);
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--spacing-9);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--lh-h3);
+  font-weight: 700;
+  color: var(--primary-400);
+  letter-spacing: -0.5px;
+}
+
+.heroDesc {
+  margin: 0;
+  font-size: var(--text-b1);
+  line-height: var(--lh-b1);
+  color: var(--neutral-900);
+  max-width: 580px;
+  text-align: justify;
+}
+
+/* Ilustrasi kanan hero */
+.heroIllustration {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-10) 0%, var(--secondary-10) 100%);
+  color: var(--primary-400);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* ---- Cards Section ---- */
+.cardsSection {
+  padding-block: var(--spacing-9);
+  background-color: var(--neutral-200);
+}
+
+.sectionLabel {
+  margin: 0 0 var(--spacing-6);
+  font-size: var(--text-h6);
+  line-height: var(--lh-h6);
+  font-weight: 700;
+  color: var(--neutral-1000);
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-6);
+}
+
+/* ---- Aduan Card ---- */
+.card {
+  background: var(--neutral-100);
+  border: var(--stroke-0) solid var(--neutral-500);
+  border-radius: var(--radius-lg, 16px);
+  padding: var(--spacing-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md, 0 8px 24px rgba(23, 77, 218, 0.08));
+  transform: translateY(-2px);
+}
+
+.cardIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md, 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.iconSurvey {
+  background-color: var(--primary-10);
+  color: var(--primary-400);
+}
+
+.iconReport {
+  background-color: var(--secondary-10);
+  color: var(--secondary-500);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  flex: 1;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-h7);
+  line-height: var(--lh-h7);
+  font-weight: 700;
+  color: var(--neutral-1000);
+}
+
+.cardDesc {
+  margin: 0;
+  font-size: var(--text-b2);
+  line-height: var(--lh-b2, 1.6);
+  color: var(--neutral-800);
+  flex: 1;
+}
+
+.cardNote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  background-color: var(--neutral-300);
+  border-left: 3px solid var(--primary-300);
+  border-radius: 0 var(--radius-sm, 6px) var(--radius-sm, 6px) 0;
+}
+
+.cardNoteIcon {
+  color: var(--primary-400);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cardNoteText {
+  margin: 0;
+  font-size: var(--text-b3, 14px);
+  line-height: 1.5;
+  color: var(--neutral-900);
+}
+
+.cardFooter {
+  margin-top: auto;
+}
+
+.cardBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: 12px 24px;
+  background-color: var(--primary-400);
+  color: var(--neutral-100);
+  border-radius: var(--radius-md, 10px);
+  font-size: var(--text-b2);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+  width: 100%;
+  justify-content: center;
+}
+
+.cardBtn:hover {
+  background-color: var(--primary-500);
+  color: var(--neutral-100);
+}
+
+.cardBtnSecondary {
+  background-color: transparent;
+  color: var(--primary-400);
+  border: var(--stroke-0) solid var(--primary-400);
+}
+
+.cardBtnSecondary:hover {
+  background-color: var(--primary-10);
+  color: var(--primary-500);
+}
+
+/* Empty state */
+.emptyState {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: var(--spacing-9);
+  color: var(--neutral-800);
+  font-size: var(--text-b1);
+}
+
+.emptyIcon {
+  font-size: 48px;
+  display: block;
+  margin-bottom: var(--spacing-4);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1024px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+  }
+  .heroIllustration {
+    display: none;
+  }
+  .cardsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .heroSection {
+    padding-block: var(--spacing-7) var(--spacing-6);
+  }
+
+  .heroTitle {
+    font-size: var(--text-h5);
+    line-height: var(--lh-h5);
+  }
+
+  .heroDesc {
+    font-size: var(--text-b2);
+    line-height: var(--lh-b2);
+    text-align: left;
+  }
+
+  .cardsSection {
+    padding-block: var(--spacing-7);
+  }
+
+  .sectionLabel {
+    font-size: var(--text-h7);
+    line-height: var(--lh-h7);
+    margin-bottom: var(--spacing-4);
+  }
+
+  .cardsGrid {
+    gap: var(--spacing-4);
+  }
+
+  .card {
+    padding: var(--spacing-5);
+    gap: var(--spacing-4);
+  }
+
+  .cardTitle {
+    font-size: var(--text-b1);
+    line-height: var(--lh-b1);
+  }
+
+  .cardDesc {
+    font-size: var(--text-b3);
+    line-height: var(--lh-b3);
+  }
+
+  .emptyState {
+    padding: var(--spacing-7) var(--spacing-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .heroTitle {
+    font-size: var(--text-h6);
+    line-height: var(--lh-h6);
+  }
+}

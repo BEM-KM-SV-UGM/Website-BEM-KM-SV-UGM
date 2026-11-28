@@ -1,118 +1,235 @@
-.about {
+.section {
+  position: relative;
   background-color: var(--primary-500);
   color: var(--neutral-100);
+  padding-top: var(--spacing-8);
+  padding-bottom: calc(var(--spacing-10) * 2 + var(--spacing-6)); /* ruang konten + potongan V bawah */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 64px), 50% 100%, 0 calc(100% - 64px));
 }
 
-.inner {
+.grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 35%);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: center;
   gap: var(--spacing-9);
-  min-height: calc(var(--spacing-10) * 10);
-  padding-block: calc(var(--spacing-10) * 2);
+}
+
+.media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-4);
+  overflow: hidden;
+  box-shadow: var(--shadow-e2);
+}
+
+.photo {
+  object-fit: cover;
 }
 
 .content {
-  max-width: 70ch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+  min-width: 0;
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  flex-wrap: wrap;
+}
+
+/* H-3 */
 .title {
-  margin: 0 0 var(--spacing-6);
-  font-size: var(--text-h1);
-  line-height: var(--lh-h1);
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--lh-h3);
   font-weight: 700;
   color: var(--neutral-100);
 }
 
-.description,
-.ecosystem {
+/* B-3 */
+.cta.cta {
+  padding: 10px 18px;
+  border-radius: var(--radius-3);
+  font-size: var(--text-b3);
+  line-height: var(--lh-b3);
+  font-weight: 600;
+  color: var(--neutral-1000) !important;
+  flex-shrink: 0;
+}
+
+.ctaInner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+/* B-1 */
+.description {
   margin: 0;
   font-size: var(--text-b1);
   line-height: var(--lh-b1);
-  font-weight: 500;
-  text-align: justify;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.92);
 }
 
-.ecosystem {
-  margin-top: var(--spacing-7);
+.highlights {
+  list-style: none;
+  margin: var(--spacing-2) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-4);
 }
 
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-9);
-  margin-top: var(--spacing-9);
-}
-
-.stat {
+.highlightItem {
   display: flex;
   align-items: center;
   gap: var(--spacing-3);
-  min-height: calc(var(--spacing-10) + var(--spacing-7));
-  padding-left: var(--spacing-3);
-  border-left: var(--stroke-2) solid var(--secondary-500);
+  min-width: 0;
 }
 
-.value {
-  font-size: var(--text-h1);
-  line-height: var(--lh-h1);
-  font-weight: 700;
+.iconBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-3);
+  background-color: var(--secondary-500);
+  color: var(--neutral-100);
 }
 
-.label {
-  max-width: 9ch;
-  font-size: var(--text-b1);
-  line-height: var(--lh-b1);
+/* B-3 */
+.highlightLabel {
+  font-size: var(--text-b3);
+  line-height: var(--lh-b3);
   font-weight: 500;
+  color: var(--neutral-100);
 }
 
-.logo {
-  width: 100%;
-  max-width: calc(var(--spacing-10) * 8);
-  height: auto;
-  object-fit: contain;
-  justify-self: center;
-}
-
-@media (max-width: 1024px) {
-  .inner {
-    grid-template-columns: minmax(0, 1fr) minmax(224px, 32%);
+@media (max-width: 1200px) {
+  .grid {
+    grid-template-columns: 1fr;
     gap: var(--spacing-7);
   }
 
-  .title {
-    font-size: var(--text-h2);
-    line-height: var(--lh-h2);
+  .media {
+    max-width: 640px;
   }
 }
 
 @media (max-width: 768px) {
-  .inner {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-8);
-    padding-block: calc(var(--spacing-10) * 1.5);
+  .section {
+    padding-top: var(--spacing-6);
+    padding-bottom: calc(var(--spacing-10) + 40px);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 40px), 50% 100%, 0 calc(100% - 40px));
   }
 
   .title {
-    font-size: var(--text-h4);
-    line-height: var(--lh-h4);
+    font-size: var(--text-h5);
+    line-height: var(--lh-h5);
   }
 
-  .description,
-  .ecosystem,
-  .label {
+  .description {
     font-size: var(--text-b2);
     line-height: var(--lh-b2);
   }
 
-  .logo {
-    justify-self: center;
-    max-width: calc(var(--spacing-10) * 4);
-    order: -1;
+  .highlights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .highlights {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: var(--text-h6);
+    line-height: var(--lh-h6);
   }
 
-  .stats {
-    gap: var(--spacing-6);
-    margin-top: var(--spacing-8);
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
   }
+}
+
+/* =============================================================
+   Efek visual tambahan (tanpa mengubah layout)
+   ============================================================= */
+
+.section {
+  isolation: isolate;
+}
+
+.grid {
+  position: relative;
+  z-index: 1;
+}
+
+/* Kilau melintas di foto saat hover. */
+.media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 70%
+  );
+  translate: -120% 0;
+  transition: translate 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.media:hover::after {
+  translate: 120% 0;
+}
+
+.photo {
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.media:hover .photo {
+  transform: scale(1.04);
+}
+
+.iconBox {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.highlightItem:hover .iconBox {
+  transform: translateY(-4px) rotate(-6deg);
+  box-shadow: 0 10px 20px -6px rgba(214, 130, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .iconBox,
+  .media::after { transition: none; }
+}
+
+/* Panah CTA bergeser halus saat hover. */
+.ctaInner svg {
+  transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cta:hover .ctaInner svg {
+  translate: 2px -2px;
+}
+
+/* Menempel rapat ke penutup hero: tutup celah subpiksel antar section. */
+.section {
+  margin-top: -1px;
 }

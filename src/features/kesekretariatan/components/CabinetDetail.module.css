@@ -56,7 +56,7 @@
 
 .structureGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: var(--spacing-4);
   margin-top: var(--spacing-4);
 }
@@ -87,5 +87,20 @@
 @media (max-width: 768px) {
   .visionMissionGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .tagline,
+  .description {
+    font-size: 1rem;
+  }
+
+  .header {
+    margin-bottom: var(--spacing-6);
   }
 }

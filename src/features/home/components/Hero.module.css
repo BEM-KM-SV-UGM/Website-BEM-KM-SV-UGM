@@ -4,7 +4,7 @@
   --parallax: 0; /* di-update dari JS saat scroll (0 → 1) */
   --closing-shift: 64px; /* jarak gerak parallax penutup biru */
   position: relative;
-  background-color: var(--neutral-100);
+  background-color: var(--neutral-300); /* #f6f8fd / #f6f8fe menyatu sempurna dengan elemen PNG */
   overflow: hidden;
 }
 
@@ -94,13 +94,6 @@
 .visual {
   position: relative;
   height: 500px;
-}
-
-/* Aset gradasi public/hero/gradation.png, dilekatkan ke dasar area
-   agar bagian strip kolom selalu terlihat penuh. */
-.gradation {
-  object-fit: cover;
-  object-position: bottom;
 }
 
 /* Penutup biru solid primary-500 dengan tepi atas berbentuk V landai.
@@ -193,5 +186,424 @@
     height: 48px;
     margin-left: -24px;
     top: calc(76% - 24px);
+  }
+}
+
+@media (max-width: 480px) {
+  .inner {
+    padding-top: var(--spacing-10); /* 56px */
+  }
+
+  .heading {
+    margin-top: var(--spacing-6);
+    font-size: var(--text-h6); /* H-6: 26/39 */
+    line-height: var(--lh-h6);
+  }
+
+  .subtitle {
+    font-size: var(--text-b3);
+    line-height: var(--lh-b3);
+  }
+
+  /* Tombol aksi menumpuk penuh selebar layar. */
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: var(--spacing-3);
+  }
+
+  .actions > * {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .visual {
+    height: 260px;
+  }
+}
+
+/* =============================================================
+   Animated background + entrance (tanpa mengubah layout)
+   ============================================================= */
+
+.inner {
+  position: relative;
+  z-index: 1;
+}
+
+.visual {
+  z-index: 1;
+}
+
+/* --- Latar animasi --- */
+
+.bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Grid garis halus yang perlahan bergeser, memudar ke tepi. */
+.bgGrid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(23, 77, 218, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 77, 218, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 38%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 38%, #000 25%, transparent 75%);
+  animation:
+    gridDrift 40s linear infinite,
+    fadeIn 1.6s ease-out both;
+}
+
+/* Aurora blob: gradasi warna brand yang melayang pelan. */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.55;
+  will-change: translate, scale;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.blob1 {
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  left: -6%;
+  background: radial-gradient(circle, var(--primary-200) 0%, transparent 70%);
+  animation-name: floatA;
+  animation-duration: 18s;
+}
+
+.blob2 {
+  width: 440px;
+  height: 440px;
+  top: 8%;
+  right: -8%;
+  background: radial-gradient(circle, var(--primary-100) 0%, transparent 70%);
+  opacity: 0.6;
+  animation-name: floatB;
+  animation-duration: 22s;
+}
+
+.blob3 {
+  width: 380px;
+  height: 380px;
+  top: 42%;
+  left: 38%;
+  background: radial-gradient(circle, var(--primary-100) 0%, transparent 70%);
+  opacity: 0.7;
+  animation-name: floatC;
+  animation-duration: 26s;
+}
+
+/* Spotlight lembut mengikuti kursor (posisi dari JS: --mx, --my). */
+.spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    520px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(23, 77, 218, 0.08),
+    transparent 60%
+  );
+}
+
+/* Partikel kecil berkilau yang naik perlahan. */
+.spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary-300);
+  box-shadow: 0 0 12px 2px rgba(112, 156, 243, 0.6);
+  opacity: 0;
+  animation: sparkRise 9s ease-in-out infinite;
+}
+
+.spark1 { left: 14%; top: 58%; animation-delay: 0s; }
+.spark2 { left: 82%; top: 46%; animation-delay: 2.2s; }
+.spark3 { left: 28%; top: 30%; animation-delay: 4.1s; width: 4px; height: 4px; }
+.spark4 { left: 68%; top: 22%; animation-delay: 5.6s; width: 5px; height: 5px; }
+.spark5 { left: 52%; top: 64%; animation-delay: 7.3s; }
+
+/* --- Teks highlight judul: kilau gradasi halus --- */
+
+.heading strong {
+  background: linear-gradient(
+    100deg,
+    var(--neutral-1000) 0%,
+    var(--neutral-1000) 35%,
+    var(--primary-400) 50%,
+    var(--neutral-1000) 65%,
+    var(--neutral-1000) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textShine 7s ease-in-out 1.4s infinite;
+}
+
+/* --- Entrance berurutan saat halaman dibuka --- */
+
+.brand,
+.heading,
+.subtitle,
+.actions {
+  animation: heroEnter 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.brand { animation-delay: 0.1s; }
+.heading { animation-delay: 0.25s; }
+.subtitle { animation-delay: 0.45s; }
+.actions { animation-delay: 0.6s; }
+
+.logo {
+  animation: logoPop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+
+.closing {
+  animation: closingIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+}
+
+/* --- Keyframes --- */
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+
+@keyframes logoPop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    rotate: -12deg;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@keyframes closingIn {
+  from {
+    translate: 0 60px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gridDrift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 56px 56px, 56px 56px; }
+}
+
+@keyframes floatA {
+  0% { translate: 0 0; scale: 1; }
+  50% { translate: 80px 40px; scale: 1.1; }
+  100% { translate: 30px 90px; scale: 0.95; }
+}
+
+@keyframes floatB {
+  0% { translate: 0 0; scale: 1; }
+  50% { translate: -70px 50px; scale: 1.08; }
+  100% { translate: -30px -30px; scale: 1; }
+}
+
+@keyframes floatC {
+  0% { translate: 0 0; scale: 1; }
+  50% { translate: -90px -40px; scale: 1.15; }
+  100% { translate: 60px -20px; scale: 0.92; }
+}
+
+@keyframes sparkRise {
+  0% { opacity: 0; translate: 0 20px; }
+  20% { opacity: 0.9; }
+  80% { opacity: 0.6; }
+  100% { opacity: 0; translate: 0 -80px; }
+}
+
+@keyframes textShine {
+  0%, 15% { background-position: 100% 0; }
+  65%, 100% { background-position: 0% 0; }
+}
+
+/* --- Responsif & aksesibilitas --- */
+
+@media (max-width: 768px) {
+  .blob {
+    filter: blur(60px);
+  }
+
+  .blob1 { width: 320px; height: 320px; }
+  .blob2 { width: 280px; height: 280px; }
+  .blob3 { width: 240px; height: 240px; left: 20%; }
+
+  .spotlight {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bgGrid,
+  .blob,
+  .spark,
+  .heading strong,
+  .brand,
+  .heading,
+  .subtitle,
+  .actions,
+  .logo,
+  .closing {
+    animation: none;
+  }
+
+  .spark {
+    display: none;
+  }
+}
+
+/* =============================================================
+   Gradasi kolom hero — pengganti gradation.png (murni CSS)
+   Tiap kolom: gradasi diagonal primary-400 transparan → pekat,
+   hasil pencocokan langsung dari PNG asli (1440×500 area tampil).
+   ============================================================= */
+
+.columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  /* Bagian atas memudar halus agar kolom tepi tidak terpotong lurus. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
+  /* Sedikit naik saat di-scroll untuk kedalaman parallax. */
+  translate: 0 calc(var(--parallax) * -24px);
+}
+
+.column {
+  position: relative;
+  flex: 1 1 0;
+  animation: columnRise 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(0.3s + var(--d, 0) * 70ms); /* dari tengah ke tepi */
+}
+
+/* Lapisan gradasi diperpanjang 48px ke bawah agar gelombang
+   (bergeser naik-turun) tidak pernah menyisakan celah. */
+.column::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: -48px;
+  background: var(--g);
+  animation: columnWave 6.5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--d, 0) * -0.55s); /* riak dari tengah */
+  will-change: translate;
+}
+
+.column:nth-child(1) { --g: linear-gradient(242.3deg, rgb(23 77 218 / 0) 15.7%, rgb(23 77 218 / 0.7) 85.4%); }
+.column:nth-child(2) { --g: linear-gradient(237.7deg, rgb(23 77 218 / 0) 25.1%, rgb(23 77 218 / 0.7) 85.4%); }
+.column:nth-child(3) { --g: linear-gradient(232.2deg, rgb(23 77 218 / 0) 34.1%, rgb(23 77 218 / 0.7) 85.2%); }
+.column:nth-child(4) { --g: linear-gradient(226.5deg, rgb(23 77 218 / 0) 41.9%, rgb(23 77 218 / 0.7) 85.0%); }
+.column:nth-child(5) { --g: linear-gradient(222.9deg, rgb(23 77 218 / 0) 46.7%, rgb(23 77 218 / 0.7) 85.0%); }
+.column:nth-child(6) { --g: linear-gradient(218.0deg, rgb(23 77 218 / 0) 51.6%, rgb(23 77 218 / 0.7) 84.8%); }
+.column:nth-child(7) { --g: linear-gradient(215.4deg, rgb(23 77 218 / 0) 54.2%, rgb(23 77 218 / 0.7) 84.8%); }
+.column:nth-child(8) { --g: linear-gradient(212.1deg, rgb(23 77 218 / 0) 57.4%, rgb(23 77 218 / 0.7) 84.7%); }
+.column:nth-child(9) { --g: linear-gradient(147.9deg, rgb(23 77 218 / 0) 57.4%, rgb(23 77 218 / 0.7) 84.7%); }
+.column:nth-child(10) { --g: linear-gradient(144.6deg, rgb(23 77 218 / 0) 54.2%, rgb(23 77 218 / 0.7) 84.8%); }
+.column:nth-child(11) { --g: linear-gradient(142.0deg, rgb(23 77 218 / 0) 51.6%, rgb(23 77 218 / 0.7) 84.8%); }
+.column:nth-child(12) { --g: linear-gradient(137.1deg, rgb(23 77 218 / 0) 46.7%, rgb(23 77 218 / 0.7) 85.0%); }
+.column:nth-child(13) { --g: linear-gradient(133.5deg, rgb(23 77 218 / 0) 41.9%, rgb(23 77 218 / 0.7) 85.0%); }
+.column:nth-child(14) { --g: linear-gradient(127.8deg, rgb(23 77 218 / 0) 34.1%, rgb(23 77 218 / 0.7) 85.2%); }
+.column:nth-child(15) { --g: linear-gradient(122.3deg, rgb(23 77 218 / 0) 25.1%, rgb(23 77 218 / 0.7) 85.4%); }
+.column:nth-child(16) { --g: linear-gradient(117.7deg, rgb(23 77 218 / 0) 15.7%, rgb(23 77 218 / 0.7) 85.4%); }
+
+/* Kilau cahaya yang menyapu kolom secara perlahan. */
+.sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 60%
+  );
+  background-size: 300% 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 25%, #000 80%);
+  mask-image: linear-gradient(to bottom, transparent 25%, #000 80%);
+  animation: sheenSweep 9s ease-in-out 2s infinite;
+}
+
+/* =============================================================
+   Transisi hero → section Kabinet: penutup solid primary-500,
+   sama persis dengan latar section Kabinet (tanpa gradasi).
+   ============================================================= */
+
+@keyframes columnRise {
+  from {
+    opacity: 0;
+    translate: 0 70%;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes columnWave {
+  from { translate: 0 0; }
+  to { translate: 0 -30px; }
+}
+
+@keyframes sheenSweep {
+  0% { background-position: 100% 0; }
+  55%, 100% { background-position: 0% 0; }
+}
+
+@media (max-width: 768px) {
+  .column::before {
+    animation-duration: 7.5s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .columns {
+    translate: none;
+  }
+
+  .column,
+  .column::before,
+  .sheen {
+    animation: none;
+  }
+
+  .sheen {
+    display: none;
   }
 }

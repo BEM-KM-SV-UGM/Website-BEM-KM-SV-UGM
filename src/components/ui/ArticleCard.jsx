@@ -10,16 +10,25 @@ export default function ArticleCard({
   chips = ['Kementerian Sosial Masyarakat', 'Biro Pengembangan Sumber Daya'],
   title = 'Pekan Olahraga Vokasi dan Vocational Art',
   excerpt = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do...',
+  date,
   href = '#',
   actionLabel = 'Selengkapnya',
   className = '',
   children,
   ...props
 }) {
-  const combinedClassName = `${styles.card} ${className}`.trim();
+  const isClickable = Boolean(href && href !== '#');
+  const combinedClassName = `${styles.card} ${isClickable ? styles.cardClickable : ''} ${className}`.trim();
 
   // Konversi chips menjadi array jika berupa string tunggal
   const chipList = Array.isArray(chips) ? chips : [chips];
+  const formattedDate = date
+    ? new Date(date).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : null;
 
   return (
     <article className={combinedClassName} {...props}>
@@ -69,15 +78,7 @@ export default function ArticleCard({
         )}
 
         {/* Judul Artikel */}
-        <h3 className={styles.title}>
-          {href && href !== '#' ? (
-            <Link href={href} className={styles.titleLink}>
-              {title}
-            </Link>
-          ) : (
-            title
-          )}
-        </h3>
+        <h3 className={styles.title}>{title}</h3>
 
         {/* Kutipan / Excerpt */}
         {excerpt && <p className={styles.excerpt}>{excerpt}</p>}
@@ -86,8 +87,16 @@ export default function ArticleCard({
         {children}
 
         {/* Action Link: Selengkapnya ↗ */}
-        <div className={styles.footer}>
-          <Link href={href} className={styles.actionLink}>
+        <div className={`${styles.footer} ${formattedDate ? styles.footerWithDate : ''}`}>
+          {formattedDate && (
+            <time className={styles.date} dateTime={date}>
+              {formattedDate}
+            </time>
+          )}
+          <Link
+            href={href}
+            className={`${styles.actionLink} ${isClickable ? styles.stretchedLink : ''}`}
+          >
             <span>{actionLabel}</span>
             <svg
               width="18"

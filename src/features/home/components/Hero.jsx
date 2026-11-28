@@ -47,6 +47,9 @@ function ChevronDownIcon() {
   );
 }
 
+// Jumlah kolom gradasi hero (7 kiri + 2 tengah + 7 kanan, simetris).
+const COLUMN_COUNT = 16;
+
 // Progress scroll 0 → 1 (0 saat hero masih di puncak viewport, 1 saat
 // hero habis terlewat) disimpan sebagai CSS variable --parallax pada section,
 // dipakai CSS module untuk menggerakkan penutup biru secara parallax.
@@ -69,18 +72,50 @@ export default function Hero() {
       if (raf === null) raf = requestAnimationFrame(update);
     };
 
+    // Spotlight lembut mengikuti kursor (hanya perangkat dengan mouse).
+    let pointerRaf = null;
+    let pointer = { x: 0, y: 0 };
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const applyPointer = () => {
+      pointerRaf = null;
+      hero.style.setProperty("--mx", `${pointer.x}px`);
+      hero.style.setProperty("--my", `${pointer.y}px`);
+    };
+    const onPointerMove = (event) => {
+      const rect = hero.getBoundingClientRect();
+      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      if (pointerRaf === null) pointerRaf = requestAnimationFrame(applyPointer);
+    };
+
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    if (finePointer) hero.addEventListener("pointermove", onPointerMove);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      hero.removeEventListener("pointermove", onPointerMove);
       if (raf !== null) cancelAnimationFrame(raf);
+      if (pointerRaf !== null) cancelAnimationFrame(pointerRaf);
     };
   }, []);
 
   return (
     <section className={styles.hero} ref={heroRef}>
+      {/* Latar animasi: grid halus, aurora blob, dan spotlight kursor */}
+      <div className={styles.bg} aria-hidden="true">
+        <div className={styles.bgGrid} />
+        <span className={`${styles.blob} ${styles.blob1}`} />
+        <span className={`${styles.blob} ${styles.blob2}`} />
+        <span className={`${styles.blob} ${styles.blob3}`} />
+        <div className={styles.spotlight} />
+        <span className={`${styles.spark} ${styles.spark1}`} />
+        <span className={`${styles.spark} ${styles.spark2}`} />
+        <span className={`${styles.spark} ${styles.spark3}`} />
+        <span className={`${styles.spark} ${styles.spark4}`} />
+        <span className={`${styles.spark} ${styles.spark5}`} />
+      </div>
+
       <div className={`container ${styles.inner}`}>
         {/* Brand: logo + nama + subtitle */}
         <div className={styles.brand}>
@@ -161,16 +196,19 @@ export default function Hero() {
           href="/vokasipedia/artikel-ketiga"
         />
       </div> */}
-      {/* Gradasi dari aset public/hero/gradation.png + penutup biru parallax */}
+      {/* Gradasi kolom (pengganti public/hero/gradation.png, murni CSS)
+          + penutup biru solid parallax */}
       <div className={styles.visual} aria-hidden="true">
-        <Image
-          src="/hero/gradation.png"
-          alt=""
-          fill
-          sizes="100vw"
-          className={styles.gradation}
-          priority
-        />
+        <div className={styles.columns}>
+          {Array.from({ length: COLUMN_COUNT }, (_, i) => (
+            <span
+              key={i}
+              className={styles.column}
+              style={{ "--d": Math.abs(i - (COLUMN_COUNT - 1) / 2) - 0.5 }}
+            />
+          ))}
+        </div>
+        <div className={styles.sheen} />
         <div className={styles.closing}>
           <span className={styles.scrollCue}>
             <ChevronDownIcon />

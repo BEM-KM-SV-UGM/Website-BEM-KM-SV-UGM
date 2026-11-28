@@ -169,3 +169,29 @@
     gap: 28px;
   }
 }
+
+@media (max-width: 768px) {
+  .footer {
+    padding: var(--spacing-8) 0 var(--spacing-9);
+  }
+
+  .inner {
+    gap: var(--spacing-7);
+  }
+
+  .leftCol {
+    max-width: 100%;
+  }
+
+  .columnTitle {
+    margin-bottom: var(--spacing-3);
+  }
+
+  .linkList {
+    gap: var(--spacing-3);
+  }
+
+  .emailLink {
+    word-break: break-word;
+  }
+}

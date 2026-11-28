@@ -1,7 +1,14 @@
-// Layout khusus area admin, terpisah dari halaman publik.
-// TODO: ketika desain admin sudah ditentukan, berikan chrome/layout khusus
-// admin di sini (sidebar, warna, dsb.) sesuai desain.
+import AdminSidebar from "@/components/layout/AdminSidebar";
+import { getCurrentAdmin } from "@/lib/auth";
+import styles from "./admin-layout.module.css";
 
-export default function AdminLayout({ children }) {
-  return <div className="container">{children}</div>;
+export default async function AdminLayout({ children }) {
+  const auth = await getCurrentAdmin();
+
+  return (
+    <div className={styles.shell}>
+      <AdminSidebar profile={auth?.profile || null} />
+      <main className={styles.main}>{children}</main>
+    </div>
+  );
 }

@@ -1,0 +1,16 @@
+export const BEM_DIVISIONS = [
+  "Pengurus Inti",
+  "Biro Sekretaris Kabinet",
+  "Biro Bendahara Kabinet",
+  "Biro Pengembangan Sumber Daya Manusia",
+  "Biro Kewirausahaan dan Kemitraan",
+  "Biro Media dan Informasi",
+  "Kementerian Kajian Strategis",
+  "Kementerian Kesejahteraan Mahasiswa",
+  "Kementerian Manajemen Isu dan Opini",
+  "Kementerian Minat dan Bakat",
+  "Kementerian Riset Aplikatif dan Keilmuan",
+  "Kementerian Sinergi Mahasiswa",
+  "Kementerian Jaringan Eksternal",
+  "Kementerian Sosial Masyarakat",
+];

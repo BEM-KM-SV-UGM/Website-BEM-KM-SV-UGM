@@ -1,0 +1,300 @@
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 256px;
+  background: linear-gradient(180deg, #1e3461 0%, var(--neutral-1000) 100%);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ── Brand ────────────────────────────────── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-5) var(--spacing-5) var(--spacing-5);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brandTitle {
+  font-size: var(--text-b2);
+  font-weight: 700;
+  color: var(--neutral-100);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.brandSub {
+  font-size: var(--text-b5);
+  font-weight: 600;
+  color: var(--primary-200);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── Section label ────────────────────────── */
+.navSection {
+  padding: var(--spacing-5) var(--spacing-4) var(--spacing-2);
+  font-size: var(--text-b5);
+  font-weight: 600;
+  color: var(--neutral-700);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── Nav ──────────────────────────────────── */
+.nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--spacing-3) var(--spacing-3);
+  overflow-y: auto;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: 10px var(--spacing-3);
+  border-radius: var(--radius-2);
+  font-size: var(--text-b3);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+  position: relative;
+}
+
+.link:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: var(--neutral-100);
+}
+
+.link.active {
+  background-color: rgba(23, 77, 218, 0.25);
+  color: var(--neutral-100);
+  font-weight: 600;
+}
+
+.link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+  background: var(--primary-300);
+}
+
+.icon {
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.link.active .icon,
+.link:hover .icon {
+  opacity: 1;
+}
+
+/* ── Footer ───────────────────────────────── */
+.sidebarFooter {
+  padding: var(--spacing-3) var(--spacing-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.userCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-2);
+  background-color: rgba(255, 255, 255, 0.06);
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.userCard:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.userName {
+  font-size: var(--text-b3);
+  font-weight: 700;
+  color: var(--neutral-100);
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userMeta {
+  font-size: var(--text-b5, 11px);
+  color: var(--primary-200);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logout {
+  margin: 0;
+}
+
+.logoutBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: 10px var(--spacing-3);
+  border-radius: var(--radius-2);
+  font-size: var(--text-b3);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.45);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  width: 100%;
+  text-align: left;
+}
+
+.logoutBtn:hover {
+  background-color: rgba(251, 55, 72, 0.12);
+  color: #ff6b7a;
+}
+
+/* ── Mobile top bar & drawer ──────────────── */
+.mobileBar,
+.backdrop {
+  display: none;
+}
+
+.menuBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-2);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--neutral-100);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.burger {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 18px;
+  height: 12px;
+}
+
+.burger span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.burgerOpen span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.burgerOpen span:nth-child(2) {
+  opacity: 0;
+}
+
+.burgerOpen span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+.mobileBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.mobileBrandText {
+  font-size: var(--text-b2);
+  font-weight: 700;
+  color: var(--neutral-100);
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .mobileBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding: 0 var(--spacing-4);
+    background: linear-gradient(90deg, #1e3461 0%, var(--neutral-1000) 100%);
+    box-shadow: 0 2px 8px rgba(4, 20, 104, 0.15);
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: rgba(4, 20, 104, 0.45);
+    animation: fadeIn 0.15s ease-out;
+  }
+
+  /* Sidebar menjadi drawer yang meluncur dari kiri. */
+  .sidebar {
+    width: min(280px, 85vw);
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: none;
+  }
+
+  .sidebarOpen {
+    transform: translateX(0);
+    box-shadow: 0 0 40px rgba(4, 20, 104, 0.35);
+  }
+
+  .link,
+  .logoutBtn {
+    padding-block: 12px;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .burger span {
+    transition: none;
+  }
+}

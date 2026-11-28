@@ -5,43 +5,33 @@ import styles from "./Footer.module.css";
 
 const footerColumns = [
   {
-    title: "Lorem ipsum dolor",
+    title: "Kesekretariatan",
     links: [
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
+      { label: "Kabinet", href: "/kesekretariatan#kabinet" },
+      { label: "Visi & Misi", href: "/kesekretariatan#visi-misi" },
+      { label: "Laporan Pertanggung Jawaban", href: "/kesekretariatan#lpj" },
     ],
   },
   {
-    title: "Lorem ipsum dolor",
+    title: "VokasiPedia",
     links: [
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
+      { label: "Artikel Pilihan", href: "/vokasipedia#sorotan" },
+      { label: "Semua Artikel", href: "/vokasipedia#artikel" },
     ],
   },
   {
-    title: "Lorem ipsum dolor",
+    title: "Uni-Vokasi",
     links: [
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
+      { label: "Keluarga Mahasiswa", href: "/uni-vokasi/keluarga-mahasiswa" },
+      { label: "Badan Semi Otonom", href: "/uni-vokasi/bso" },
     ],
   },
   {
-    title: "Lorem ipsum dolor",
+    title: "Aduan Vokasi",
     links: [
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
-      { label: "Lorem ipsum", href: "#" },
+      { label: "Layanan Mahasiswa", href: "/aduan-vokasi" },
+      { label: "Survei Kepuasan", href: "/aduan-vokasi#survey" },
+      { label: "Laporan Ketidaknyamanan", href: "/aduan-vokasi#report" },
     ],
   },
 ];

@@ -1,4 +1,5 @@
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   background-color: var(--neutral-100);
@@ -11,9 +12,26 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.cardClickable {
+  cursor: pointer;
+}
+
 .card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-e3);
+}
+
+.cardClickable:hover .title {
+  color: var(--primary-400);
+}
+
+.cardClickable:hover .actionLink {
+  color: var(--primary-500);
+  gap: 9px;
+}
+
+.cardClickable:hover .actionIcon {
+  transform: translate(2px, -2px);
 }
 
 .imageWrapper {
@@ -95,8 +113,19 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: var(--spacing-3);
   margin-top: var(--spacing-4);
   padding-top: var(--spacing-2);
+}
+
+.footerWithDate {
+  justify-content: space-between;
+}
+
+.date {
+  font-size: var(--text-b4);
+  color: var(--neutral-700);
+  font-weight: 500;
 }
 
 .actionLink {
@@ -108,6 +137,13 @@
   font-size: var(--text-b3);
   text-decoration: none;
   transition: gap 0.2s ease, color 0.15s ease;
+}
+
+.stretchedLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 
 .actionLink:hover {

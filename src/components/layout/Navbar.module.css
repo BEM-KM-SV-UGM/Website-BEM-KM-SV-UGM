@@ -88,6 +88,106 @@
   padding: 6px 0;
 }
 
+/* Dropdown pada item dengan submenu (Uni-Vokasi) */
+.dropdownGroup {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dropdownTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  transition: gap 0.24s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s ease;
+}
+
+.chevron {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-3px);
+  flex-shrink: 0;
+  transition:
+    width 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease,
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dropdownGroup:hover .dropdownTrigger,
+.dropdownGroup:focus-within .dropdownTrigger {
+  gap: 5px;
+}
+
+.dropdownGroup:hover .chevron,
+.dropdownGroup:focus-within .chevron {
+  width: 12px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dropdownMenuWrap {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding-top: 12px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  z-index: 60;
+}
+
+.dropdownGroup:hover .dropdownMenuWrap,
+.dropdownGroup:focus-within .dropdownMenuWrap {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.dropdownMenu {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  min-width: 210px;
+  background-color: var(--neutral-100);
+  border: var(--stroke-0) solid var(--neutral-600);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-e3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdownItem {
+  display: block;
+  padding: 9px 14px;
+  border-radius: var(--radius-2);
+  font-size: var(--text-b3);
+  line-height: var(--lh-b3);
+  font-weight: 600;
+  color: var(--neutral-1000);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dropdownItem:hover {
+  background-color: var(--neutral-300);
+  color: var(--primary-400);
+}
+
+.dropdownItemActive {
+  background-color: var(--primary-10);
+  color: var(--primary-400);
+}
+
+.dropdownItemActive:hover {
+  background-color: var(--primary-100);
+  color: var(--primary-500);
+}
+
 .actions {
   display: flex;
   align-items: center;
@@ -97,6 +197,33 @@
 
 @media (max-width: 1080px) {
   .nav {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .inner {
+    min-height: 64px;
+    gap: var(--spacing-3);
+  }
+
+  .logoImage {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brandTitle {
+    font-size: var(--text-b3);
+  }
+
+  /* Tombol Narahubung dipindah ke dalam menu mobile. */
+  .narahubungBtn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .brandSubtitle {
     display: none;
   }
 }
