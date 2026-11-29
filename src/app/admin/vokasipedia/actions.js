@@ -138,6 +138,8 @@ export async function saveArticle(formData) {
     String(formData.get("slug") || "").trim() ||
     title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
+  const wantPublished = isEditor ? false : formData.get("published") === "on";
+
   const payload = {
     title,
     slug,
@@ -149,25 +151,30 @@ export async function saveArticle(formData) {
     documentation_photos: documentationPhotos,
     excerpt: formData.get("excerpt"),
     content: formData.get("content"),
-    published: formData.get("published") === "on",
+    published: wantPublished,
     updated_at: new Date().toISOString(),
   };
 
-  if (payload.published && !id) {
-    payload.published_at = new Date().toISOString();
-  }
-  if (!id) {
-    payload.created_by = user.id;
-  }
-
   let oldThumbnailId = null;
+  let existingPublishedAt = null;
   if (id) {
-    const { data: existingThumb } = await supabase
+    const { data: existingRow } = await supabase
       .from("articles")
-      .select("thumbnail_id")
+      .select("thumbnail_id, published_at")
       .eq("id", Number(id))
       .maybeSingle();
-    oldThumbnailId = existingThumb?.thumbnail_id || null;
+    oldThumbnailId = existingRow?.thumbnail_id || null;
+    existingPublishedAt = existingRow?.published_at || null;
+  }
+
+  if (wantPublished && !existingPublishedAt) {
+    payload.published_at = new Date().toISOString();
+  } else if (!wantPublished) {
+    payload.published_at = null;
+  }
+
+  if (!id) {
+    payload.created_by = user.id;
   }
 
   let uploaded;
@@ -202,21 +209,17 @@ export async function saveArticle(formData) {
 }
 
 export async function togglePublishArticle(id, nextPublished) {
-  const auth = await requireActionRole(["super_admin", "admin", "editor"]);
-  if (auth.error) return { error: auth.error };
+  const auth = await requireActionRole(["super_admin", "admin"]);
+  if (auth.error) {
+    return { error: "Hanya admin yang dapat menyetujui dan menerbitkan artikel." };
+  }
 
   const supabase = await createClient();
-  if (auth.profile.role === "editor") {
-    const { data: existing } = await supabase
-      .from("articles")
-      .select("id, created_by")
-      .eq("id", id)
-      .maybeSingle();
-
-    if (!existing || existing.created_by !== auth.user.id) {
-      return { error: "Anda hanya dapat mengubah status artikel yang Anda buat sendiri." };
-    }
-  }
+  const { data: existing } = await supabase
+    .from("articles")
+    .select("id, slug")
+    .eq("id", id)
+    .maybeSingle();
 
   const { error } = await supabase
     .from("articles")
@@ -229,6 +232,9 @@ export async function togglePublishArticle(id, nextPublished) {
   if (error) return { error: error.message };
   revalidatePath("/admin/vokasipedia");
   revalidatePath("/vokasipedia");
+  if (existing?.slug) {
+    revalidatePath(`/vokasipedia/${existing.slug}`);
+  }
   revalidatePath("/");
   return { ok: true };
 }

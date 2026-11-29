@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useRef } from "react";
+import { useEffect, useState, useTransition, useRef } from "react";
 import { PaperclipIcon } from "@solar-icons/react/line-duotone/paperclip";
 import { CheckCircleIcon } from "@solar-icons/react/line-duotone/check-circle";
 import { DangerTriangleIcon } from "@solar-icons/react/line-duotone/danger-triangle";
@@ -9,6 +9,8 @@ import { DocumentTextIcon } from "@solar-icons/react/line-duotone/document-text"
 import { CheckIcon } from "@solar-icons/react/line-duotone/check";
 import { saveArticle, togglePublishArticle, deleteArticle } from "./actions";
 import { BEM_DIVISIONS } from "@/lib/bemDivisions";
+import { RichArticleBlocks } from "@/lib/articleContent";
+import { normalizeExternalPhotoUrl } from "@/lib/articleMedia";
 import RichArticleEditor from "./RichArticleEditor";
 import styles from "../faq/faq.module.css";
 import localStyles from "./vokasipedia.module.css";
@@ -134,7 +136,14 @@ function parseInitialPhotos(editing) {
 function LandscapeImageField({ name, label, currentUrl, onErrorChange }) {
   const ref = useRef(null);
   const [fileInfo, setFileInfo] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
   const [fieldError, setFieldError] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const handleChange = (e) => {
     const file = e.target.files?.[0];
@@ -143,6 +152,7 @@ function LandscapeImageField({ name, label, currentUrl, onErrorChange }) {
 
     if (!file) {
       setFileInfo(null);
+      setPreviewUrl(null);
       return;
     }
 
@@ -151,6 +161,7 @@ function LandscapeImageField({ name, label, currentUrl, onErrorChange }) {
       setFieldError(msg);
       onErrorChange?.(msg);
       setFileInfo(null);
+      setPreviewUrl(null);
       e.target.value = "";
       return;
     }
@@ -158,38 +169,44 @@ function LandscapeImageField({ name, label, currentUrl, onErrorChange }) {
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      URL.revokeObjectURL(objectUrl);
       const w = img.naturalWidth;
       const h = img.naturalHeight;
 
       if (w <= h) {
+        URL.revokeObjectURL(objectUrl);
         const msg = `Gambar wajib landscape (lebar > tinggi). Dimensi file Anda: ${w}×${h} px.`;
         setFieldError(msg);
         onErrorChange?.(msg);
         setFileInfo(null);
+        setPreviewUrl(null);
         if (ref.current) ref.current.value = "";
         return;
       }
 
       if (w < MIN_W || h < MIN_H) {
+        URL.revokeObjectURL(objectUrl);
         const msg = `Resolusi gambar terlalu kecil (${w}×${h} px). Minimal ${MIN_W}×${MIN_H} px.`;
         setFieldError(msg);
         onErrorChange?.(msg);
         setFileInfo(null);
+        setPreviewUrl(null);
         if (ref.current) ref.current.value = "";
         return;
       }
 
       if (w > MAX_W || h > MAX_H) {
+        URL.revokeObjectURL(objectUrl);
         const msg = `Resolusi gambar terlalu besar (${w}×${h} px). Maksimal ${MAX_W}×${MAX_H} px.`;
         setFieldError(msg);
         onErrorChange?.(msg);
         setFileInfo(null);
+        setPreviewUrl(null);
         if (ref.current) ref.current.value = "";
         return;
       }
 
       setFileInfo({ name: file.name, width: w, height: h });
+      setPreviewUrl(objectUrl);
     };
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl);
@@ -197,10 +214,13 @@ function LandscapeImageField({ name, label, currentUrl, onErrorChange }) {
       setFieldError(msg);
       onErrorChange?.(msg);
       setFileInfo(null);
+      setPreviewUrl(null);
       if (ref.current) ref.current.value = "";
     };
     img.src = objectUrl;
   };
+
+  const activePreview = previewUrl || currentUrl || "";
 
   return (
     <div className={styles.fileWrap}>
@@ -224,6 +244,35 @@ function LandscapeImageField({ name, label, currentUrl, onErrorChange }) {
         </div>
       </div>
 
+      {activePreview && (
+        <div className={localStyles.headerPreviewBox}>
+          <div className={localStyles.headerPreviewFrame}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={activePreview}
+              alt="Pratinjau gambar header artikel"
+              className={localStyles.headerPreviewImg}
+            />
+          </div>
+          <div className={localStyles.headerPreviewMeta}>
+            {fileInfo ? (
+              <>
+                <CheckCircleIcon
+                  size={15}
+                  style={{ color: "var(--green-200)", flexShrink: 0 }}
+                  aria-hidden="true"
+                />
+                <span>
+                  {fileInfo.name} ({fileInfo.width}×{fileInfo.height} px · Landscape · siap dikompres ke WebP)
+                </span>
+              </>
+            ) : (
+              <span>Pratinjau gambar header saat ini</span>
+            )}
+          </div>
+        </div>
+      )}
+
       <input
         ref={ref}
         className={styles.fileInput}
@@ -239,7 +288,7 @@ function LandscapeImageField({ name, label, currentUrl, onErrorChange }) {
         onClick={() => ref.current?.click()}
       >
         <PaperclipIcon size={16} aria-hidden="true" />
-        <span>{fileInfo ? "Ganti gambar landscape" : "Pilih file gambar landscape"}</span>
+        <span>{activePreview ? "Ganti gambar landscape" : "Pilih file gambar landscape"}</span>
       </button>
 
       {fieldError && (
@@ -248,19 +297,6 @@ function LandscapeImageField({ name, label, currentUrl, onErrorChange }) {
           <span>{fieldError}</span>
         </p>
       )}
-
-      {fileInfo ? (
-        <span className={styles.fileSelected} style={{ color: "var(--neutral-1000)" }}>
-          <CheckCircleIcon size={15} style={{ color: "var(--green-200)", flexShrink: 0 }} aria-hidden="true" />
-          <span>
-            {fileInfo.name} ({fileInfo.width}×{fileInfo.height} px · Landscape · siap dikompres ke WebP)
-          </span>
-        </span>
-      ) : currentUrl ? (
-        <span className={styles.fileSelected} style={{ color: "var(--neutral-900)" }}>
-          Thumbnail saat ini: {currentUrl}
-        </span>
-      ) : null}
     </div>
   );
 }
@@ -460,7 +496,7 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
               className={styles.input}
               name="excerpt"
               defaultValue={editing?.excerpt || ""}
-              placeholder="Ringkasan singkat artikel, maksimal 2 kalimat..."
+              placeholder="Opsional. Jika dikosongkan, otomatis diambil dari isi artikel..."
             />
           </div>
         </section>
@@ -727,7 +763,7 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
                   Dokumentasi Foto Eksternal (Maks. 6 Link)
                 </span>
                 <p className={localStyles.sectionStepDesc}>
-                  Tempel link HTTPS eksternal (mis. Google Drive). Foto tidak dapat diklik di halaman artikel.
+                  Tempel link HTTPS eksternal (mis. Google Drive). Foto dapat diperbesar di halaman artikel.
                 </p>
               </div>
               <button
@@ -742,7 +778,7 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
 
             {docPhotos.length === 0 ? (
               <p className={localStyles.emptyPhotosNote}>
-                Belum ada link dokumentasi tambahan. Klik <strong>+ Tambah Foto</strong> jika ingin menyertakan dokumentasi kegiatan.
+                Gambar header artikel otomatis menjadi foto dokumentasi pertama. Klik <strong>+ Tambah Foto</strong> bila ingin menambahkan foto kegiatan lain.
               </p>
             ) : (
               <div className={localStyles.repeaterList}>
@@ -773,14 +809,20 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
       </div>
 
       <div className={styles.formFooter}>
-        <label className={styles.checkboxLabel}>
-          <input
-            type="checkbox"
-            name="published"
-            defaultChecked={editing ? editing.published : false}
-          />
-          <span>Publikasikan sekarang</span>
-        </label>
+        {isEditor ? (
+          <p className={localStyles.draftNotice}>
+            Artikel disimpan sebagai draf dan perlu persetujuan admin sebelum tayang.
+          </p>
+        ) : (
+          <label className={styles.checkboxLabel}>
+            <input
+              type="checkbox"
+              name="published"
+              defaultChecked={editing ? editing.published : false}
+            />
+            <span>Publikasikan sekarang</span>
+          </label>
+        )}
         <div className={styles.btnGroup}>
           {editing && (
             <button type="button" className={styles.btnSecondary} onClick={onCancel}>
@@ -792,7 +834,15 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
             className={styles.btnPrimary}
             disabled={isPending || Boolean(imageError) || isTitleTooLong}
           >
-            {isPending ? "Menyimpan..." : editing ? "Simpan Perubahan" : "Simpan Artikel"}
+            {isPending
+              ? "Menyimpan..."
+              : isEditor
+                ? editing
+                  ? "Simpan ke Draf"
+                  : "Kirim ke Draf"
+                : editing
+                  ? "Simpan Perubahan"
+                  : "Simpan Artikel"}
           </button>
         </div>
       </div>
@@ -800,9 +850,98 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
   );
 }
 
+function FilterDropdown({ label, value, options, activeWhenNot, onChange }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleOutside = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
+
+  const currentOption = options.find((opt) => opt.value === value) || options[0];
+  const isFiltered = activeWhenNot !== undefined && value !== activeWhenNot;
+
+  return (
+    <div ref={wrapRef} className={localStyles.dropdown}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`${localStyles.dropdownTrigger} ${
+          isFiltered ? localStyles.dropdownTriggerActive : ""
+        }`}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <span className={localStyles.dropdownTriggerLabel}>{currentOption?.label}</span>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          aria-hidden="true"
+          className={`${localStyles.dropdownChevron} ${
+            open ? localStyles.dropdownChevronOpen : ""
+          }`}
+        >
+          <path
+            d="M3 4.5L6 7.5L9 4.5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+
+      {open && (
+        <ul className={localStyles.dropdownMenu} role="listbox" aria-label={label}>
+          {options.map((opt) => {
+            const selected = opt.value === value;
+            return (
+              <li key={opt.value} role="none">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className={`${localStyles.dropdownItem} ${
+                    selected ? localStyles.dropdownItemActive : ""
+                  }`}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                >
+                  {opt.label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function VokasipediaManager({ initialArticles, profile, loadError }) {
   const [viewMode, setViewMode] = useState("list"); // "list" | "create" | "edit"
   const [statusFilter, setStatusFilter] = useState("all"); // "all" | "published" | "draft"
+  const [divisionFilter, setDivisionFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("newest"); // "newest" | "oldest" | "title_asc" | "title_desc"
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState(
@@ -817,22 +956,43 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
   const publishedCount = initialArticles.filter((a) => a.published).length;
   const draftCount = initialArticles.length - publishedCount;
 
-  const filtered = initialArticles.filter((a) => {
-    if (statusFilter === "published" && !a.published) return false;
-    if (statusFilter === "draft" && a.published) return false;
+  const filtered = initialArticles
+    .filter((a) => {
+      if (statusFilter === "published" && !a.published) return false;
+      if (statusFilter === "draft" && a.published) return false;
 
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    const divisionsText =
-      Array.isArray(a.divisions) && a.divisions.length > 0
-        ? a.divisions.join(" ")
-        : a.division || "";
-    return (
-      a.title.toLowerCase().includes(q) ||
-      a.author.toLowerCase().includes(q) ||
-      divisionsText.toLowerCase().includes(q)
-    );
-  });
+      if (divisionFilter !== "all") {
+        const divList =
+          Array.isArray(a.divisions) && a.divisions.length > 0
+            ? a.divisions
+            : a.division
+              ? [a.division]
+              : [];
+        if (!divList.includes(divisionFilter)) return false;
+      }
+
+      const q = search.trim().toLowerCase();
+      if (!q) return true;
+      const divisionsText =
+        Array.isArray(a.divisions) && a.divisions.length > 0
+          ? a.divisions.join(" ")
+          : a.division || "";
+      return (
+        a.title.toLowerCase().includes(q) ||
+        a.author.toLowerCase().includes(q) ||
+        divisionsText.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === "title_asc") return a.title.localeCompare(b.title, "id");
+      if (sortBy === "title_desc") return b.title.localeCompare(a.title, "id");
+      const timeA = new Date(a.published_at || a.created_at).getTime() || 0;
+      const timeB = new Date(b.published_at || b.created_at).getTime() || 0;
+      return sortBy === "oldest" ? timeA - timeB : timeB - timeA;
+    });
+
+  const [confirmState, setConfirmState] = useState(null);
+  const [previewArticle, setPreviewArticle] = useState(null);
 
   const openCreate = () => {
     setNotice(null);
@@ -854,11 +1014,12 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleSubmit = (formData) => {
+  const executeSave = (formData) => {
     setNotice(null);
     const isEdit = Boolean(editing);
     startTransition(async () => {
       const res = await saveArticle(formData);
+      setConfirmState(null);
       if (res?.error) {
         setNotice({ type: "error", text: res.error });
       } else {
@@ -866,12 +1027,322 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
         setViewMode("list");
         setNotice({
           type: "success",
-          text: isEdit ? "Perubahan artikel berhasil disimpan." : "Artikel baru berhasil disimpan.",
+          text: isEditor
+            ? isEdit
+              ? "Perubahan artikel disimpan sebagai draf dan menunggu persetujuan admin."
+              : "Artikel berhasil dikirim sebagai draf dan menunggu persetujuan admin."
+            : isEdit
+              ? "Perubahan artikel berhasil disimpan."
+              : "Artikel baru berhasil disimpan.",
         });
         if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
       }
     });
   };
+
+  const handleSubmit = (formData) => {
+    const title = String(formData.get("title") || "").trim() || "Artikel tanpa judul";
+    const isEdit = Boolean(editing);
+    setConfirmState({
+      kind: "save",
+      title: isEditor
+        ? isEdit
+          ? "Simpan perubahan ke draf?"
+          : "Kirim artikel ke draf?"
+        : isEdit
+          ? "Simpan perubahan artikel?"
+          : "Simpan artikel baru?",
+      articleTitle: title,
+      description: isEditor
+        ? "Artikel berikut akan disimpan sebagai draf dan menunggu persetujuan admin sebelum tayang:"
+        : isEdit
+          ? "Perubahan pada artikel di bawah ini akan langsung diperbarui:"
+          : "Artikel berikut akan ditambahkan ke daftar Vokasipedia:",
+      confirmLabel: isEditor ? "Simpan ke Draf" : "Simpan",
+      danger: false,
+      onConfirm: () => executeSave(formData),
+    });
+  };
+
+  useEffect(() => {
+    if (!confirmState && !previewArticle) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape" && !isPending) {
+        if (confirmState) setConfirmState(null);
+        else if (previewArticle) setPreviewArticle(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmState, previewArticle, isPending]);
+
+  const previewModal = previewArticle ? (() => {
+    const previewDivs =
+      Array.isArray(previewArticle.divisions) && previewArticle.divisions.length > 0
+        ? previewArticle.divisions
+        : previewArticle.division
+          ? [previewArticle.division]
+          : [];
+    const previewPeople = Array.isArray(previewArticle.involved_people)
+      ? previewArticle.involved_people
+      : [];
+    const rawPreviewDocs = Array.isArray(previewArticle.documentation_photos)
+      ? previewArticle.documentation_photos
+      : [];
+    const previewDocs = Array.from(
+      new Set([
+        ...(previewArticle.thumbnail_url ? [previewArticle.thumbnail_url] : []),
+        ...rawPreviewDocs,
+      ])
+    );
+
+    return (
+      <div
+        className={localStyles.confirmBackdrop}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vokasi-preview-title"
+        onClick={() => {
+          if (!isPending) setPreviewArticle(null);
+        }}
+      >
+        <div className={localStyles.previewModal} onClick={(e) => e.stopPropagation()}>
+          <div className={localStyles.previewHeader}>
+            <div className={localStyles.previewHeaderLeft}>
+              <h2 id="vokasi-preview-title" className={localStyles.confirmTitle}>
+                {!isEditor && !previewArticle.published
+                  ? "Tinjau & Approve Artikel"
+                  : "Pratinjau Artikel"}
+              </h2>
+              <span
+                className={`${previewArticle.published ? styles.badgePub : styles.badgeDraft} ${localStyles.statusReadonly}`}
+              >
+                {previewArticle.published ? "Published" : "Pending"}
+              </span>
+            </div>
+            <button
+              type="button"
+              className={localStyles.confirmClose}
+              disabled={isPending}
+              onClick={() => setPreviewArticle(null)}
+              aria-label="Tutup pratinjau"
+            >
+              ×
+            </button>
+          </div>
+
+          <div className={localStyles.previewBody}>
+            <div className={localStyles.previewHero}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewArticle.thumbnail_url || "/images/news/placeholder.svg"}
+                alt={previewArticle.title}
+                className={localStyles.previewHeroImg}
+              />
+            </div>
+
+            {previewDivs.length > 0 && (
+              <div className={localStyles.previewChips}>
+                {previewDivs.map((div) => (
+                  <span key={div} className={localStyles.previewChip}>
+                    {div}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <h3 className={localStyles.previewArticleTitle}>{previewArticle.title}</h3>
+
+            <div className={localStyles.previewMetaRow}>
+              <span>
+                Penulis: <strong>{previewArticle.author || "-"}</strong>
+              </span>
+              <span>
+                {new Date(previewArticle.published_at || previewArticle.created_at).toLocaleDateString(
+                  "id-ID",
+                  { day: "numeric", month: "long", year: "numeric" }
+                )}
+              </span>
+              <span>/{previewArticle.slug}</span>
+            </div>
+
+            {previewArticle.excerpt && (
+              <p className={localStyles.previewExcerpt}>{previewArticle.excerpt}</p>
+            )}
+
+            <div className={localStyles.previewContent}>
+              <RichArticleBlocks
+                content={previewArticle.content}
+                emptyText={<p style={{ color: "var(--neutral-800)" }}>Belum ada isi artikel.</p>}
+              />
+            </div>
+
+            {previewPeople.length > 0 && (
+              <div className={localStyles.previewSubSection}>
+                <p className={localStyles.previewSubLabel}>Pihak yang Terlibat</p>
+                <ul className={localStyles.previewPeopleList}>
+                  {previewPeople.map((person, idx) => (
+                    <li key={`${person.name}-${idx}`}>
+                      <strong>{person.name}</strong> ({person.division})
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {previewDocs.length > 0 && (
+              <div className={localStyles.previewSubSection}>
+                <p className={localStyles.previewSubLabel}>
+                  Dokumentasi Foto Eksternal ({previewDocs.length} foto)
+                </p>
+                <div className={localStyles.previewDocGrid}>
+                  {previewDocs.map((url, idx) => {
+                    const imgSrc = normalizeExternalPhotoUrl(url);
+                    return (
+                      <div key={`${url}-${idx}`} className={localStyles.previewDocItem}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imgSrc || url}
+                          alt={`Dokumentasi ${idx + 1}`}
+                          referrerPolicy="no-referrer"
+                          className={localStyles.previewDocImg}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className={localStyles.previewFooter}>
+            <button
+              type="button"
+              className={styles.btnSecondary}
+              disabled={isPending}
+              onClick={() => {
+                const target = previewArticle;
+                setPreviewArticle(null);
+                openEdit(target);
+              }}
+            >
+              Edit Artikel
+            </button>
+
+            <div className={localStyles.previewFooterRight}>
+              <button
+                type="button"
+                className={styles.btnSecondary}
+                disabled={isPending}
+                onClick={() => setPreviewArticle(null)}
+              >
+                Tutup
+              </button>
+              {!isEditor && !previewArticle.published && (
+                <button
+                  type="button"
+                  className={localStyles.btnApprovePrimary}
+                  disabled={isPending}
+                  onClick={() =>
+                    startTransition(async () => {
+                      const target = previewArticle;
+                      const res = await togglePublishArticle(target.id, true);
+                      setPreviewArticle(null);
+                      if (res?.error) {
+                        setNotice({ type: "error", text: res.error });
+                      } else {
+                        setNotice({
+                          type: "success",
+                          text: `Artikel "${target.title}" berhasil disetujui dan diterbitkan.`,
+                        });
+                      }
+                    })
+                  }
+                >
+                  {isPending ? "Memproses..." : "Approve & Terbitkan"}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  })() : null;
+
+  const confirmModal = confirmState ? (
+    <div
+      className={localStyles.confirmBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="vokasi-confirm-title"
+      onClick={() => {
+        if (!isPending) setConfirmState(null);
+      }}
+    >
+      <div className={localStyles.confirmModal} onClick={(e) => e.stopPropagation()}>
+        <div className={localStyles.confirmHead}>
+          <div className={localStyles.confirmIdentity}>
+            <span
+              className={
+                confirmState.danger ? localStyles.confirmIconDanger : localStyles.confirmIcon
+              }
+              aria-hidden="true"
+            >
+              {confirmState.danger ? (
+                <DangerTriangleIcon size={18} />
+              ) : (
+                <CheckCircleIcon size={18} />
+              )}
+            </span>
+            <h2 id="vokasi-confirm-title" className={localStyles.confirmTitle}>
+              {confirmState.title}
+            </h2>
+          </div>
+          <button
+            type="button"
+            className={localStyles.confirmClose}
+            disabled={isPending}
+            onClick={() => setConfirmState(null)}
+            aria-label="Tutup dialog"
+          >
+            ×
+          </button>
+        </div>
+
+        <p className={localStyles.confirmDesc}>{confirmState.description}</p>
+        {confirmState.articleTitle && (
+          <div
+            className={
+              confirmState.danger
+                ? localStyles.confirmArticleBoxDanger
+                : localStyles.confirmArticleBox
+            }
+          >
+            {confirmState.articleTitle}
+          </div>
+        )}
+
+        <div className={localStyles.confirmActions}>
+          <button
+            type="button"
+            className={styles.btnSecondary}
+            disabled={isPending}
+            onClick={() => setConfirmState(null)}
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            className={confirmState.danger ? localStyles.btnDanger : styles.btnPrimary}
+            disabled={isPending}
+            onClick={confirmState.onConfirm}
+          >
+            {isPending ? "Memproses..." : confirmState.confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   if (viewMode !== "list") {
     return (
@@ -919,6 +1390,7 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
             onCancel={backToList}
           />
         </div>
+        {confirmModal}
       </div>
     );
   }
@@ -988,18 +1460,43 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
               }`}
               onClick={() => setStatusFilter("draft")}
             >
-              <span>Draft</span>
+              <span>Menunggu Approval</span>
               <span className={localStyles.statusCount}>{draftCount}</span>
             </button>
           </div>
 
-          <input
-            type="search"
-            placeholder="Cari judul, author, atau biro..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className={styles.search}
-          />
+          <div className={localStyles.toolbarControls}>
+            <FilterDropdown
+              label="Filter biro atau kementerian"
+              value={divisionFilter}
+              activeWhenNot="all"
+              onChange={setDivisionFilter}
+              options={[
+                { value: "all", label: "Semua Biro / Kementerian" },
+                ...BEM_DIVISIONS.map((div) => ({ value: div, label: div })),
+              ]}
+            />
+
+            <FilterDropdown
+              label="Urutkan artikel"
+              value={sortBy}
+              onChange={setSortBy}
+              options={[
+                { value: "newest", label: "Urutkan: Terbaru" },
+                { value: "oldest", label: "Urutkan: Terlama" },
+                { value: "title_asc", label: "Urutkan: Judul A-Z" },
+                { value: "title_desc", label: "Urutkan: Judul Z-A" },
+              ]}
+            />
+
+            <input
+              type="search"
+              placeholder="Cari judul, author, atau biro..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className={styles.search}
+            />
+          </div>
         </div>
 
         {filtered.length === 0 ? (
@@ -1013,15 +1510,15 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
           </div>
         ) : (
           <div className={styles.tableWrap}>
-            <table className={styles.table}>
+            <table className={`${styles.table} ${localStyles.articlesTable}`}>
               <thead>
                 <tr>
-                  <th>Artikel</th>
-                  <th style={{ width: 220 }}>Biro / Kementerian</th>
-                  <th style={{ width: 130 }}>Author</th>
-                  <th style={{ width: 120 }}>Tanggal</th>
-                  <th style={{ width: 110 }}>Status</th>
-                  <th style={{ width: 100 }}>Aksi</th>
+                  <th style={{ width: 290 }}>Artikel</th>
+                  <th style={{ width: 230 }}>Biro / Kementerian</th>
+                  <th style={{ width: 120 }}>Author</th>
+                  <th style={{ width: 116 }}>Tanggal</th>
+                  <th style={{ width: 104 }}>Status</th>
+                  <th style={{ width: isEditor ? 116 : 196 }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
@@ -1030,11 +1527,47 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
                     Array.isArray(a.divisions) && a.divisions.length > 0
                       ? a.divisions.join(", ")
                       : a.division || "-";
+
+                  const openPublishConfirm = (nextPub) => {
+                    setConfirmState({
+                      kind: "publish",
+                      title: nextPub ? "Setujui dan terbitkan artikel?" : "Simpan sebagai draf?",
+                      articleTitle: a.title,
+                      description: nextPub
+                        ? "Artikel berikut akan disetujui dan langsung tayang di halaman publik Vokasipedia:"
+                        : "Artikel berikut akan ditarik dari halaman publik dan kembali berstatus draf:",
+                      confirmLabel: nextPub ? "Setujui & Terbitkan" : "Jadikan Draf",
+                      danger: false,
+                      onConfirm: () =>
+                        startTransition(async () => {
+                          const res = await togglePublishArticle(a.id, nextPub);
+                          setConfirmState(null);
+                          if (res?.error) {
+                            setNotice({ type: "error", text: res.error });
+                          } else {
+                            setNotice({
+                              type: "success",
+                              text: nextPub
+                                ? `Artikel "${a.title}" berhasil disetujui dan diterbitkan.`
+                                : `Artikel "${a.title}" dikembalikan ke draf.`,
+                            });
+                          }
+                        }),
+                    });
+                  };
+
                   return (
                     <tr key={a.id}>
                       <td>
-                        <div className={styles.qText}>{a.title}</div>
-                        <div className={styles.aText}>/{a.slug}</div>
+                        <button
+                          type="button"
+                          className={localStyles.articleTitleBtn}
+                          onClick={() => setPreviewArticle(a)}
+                          title="Klik untuk melihat pratinjau artikel"
+                        >
+                          <div className={localStyles.articleTitleCell}>{a.title}</div>
+                          <div className={localStyles.articleSlugCell}>/{a.slug}</div>
+                        </button>
                       </td>
                       <td>{divDisplay}</td>
                       <td>{a.author}</td>
@@ -1046,22 +1579,39 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
                         })}
                       </td>
                       <td>
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() =>
-                            startTransition(async () => {
-                              const res = await togglePublishArticle(a.id, !a.published);
-                              if (res?.error) setNotice({ type: "error", text: res.error });
-                            })
-                          }
-                          className={a.published ? styles.badgePub : styles.badgeDraft}
-                        >
-                          {a.published ? "Published" : "Draft"}
-                        </button>
+                        {isEditor ? (
+                          <span
+                            className={`${a.published ? styles.badgePub : styles.badgeDraft} ${localStyles.statusReadonly}`}
+                            title={a.published ? "Sudah tayang" : "Menunggu approval admin"}
+                          >
+                            {a.published ? "Published" : "Pending"}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() =>
+                              a.published ? openPublishConfirm(false) : setPreviewArticle(a)
+                            }
+                            className={a.published ? styles.badgePub : styles.badgeDraft}
+                            title={a.published ? "Klik untuk kembalikan ke draf" : "Tinjau & approve artikel"}
+                          >
+                            {a.published ? "Published" : "Pending"}
+                          </button>
+                        )}
                       </td>
                       <td>
                         <div className={styles.actionsCell}>
+                          {!isEditor && !a.published && (
+                            <button
+                              type="button"
+                              className={localStyles.approveBtn}
+                              disabled={isPending}
+                              onClick={() => setPreviewArticle(a)}
+                            >
+                              Approve
+                            </button>
+                          )}
                           <button type="button" className={styles.linkBtn} onClick={() => openEdit(a)}>
                             Edit
                           </button>
@@ -1070,9 +1620,27 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
                             className={styles.deleteBtn}
                             disabled={isPending}
                             onClick={() =>
-                              startTransition(async () => {
-                                const res = await deleteArticle(a.id);
-                                if (res?.error) setNotice({ type: "error", text: res.error });
+                              setConfirmState({
+                                kind: "delete",
+                                title: "Hapus artikel ini?",
+                                articleTitle: a.title,
+                                description:
+                                  "Artikel berikut akan dihapus dan tidak tampil lagi di Vokasipedia:",
+                                confirmLabel: "Hapus Artikel",
+                                danger: true,
+                                onConfirm: () =>
+                                  startTransition(async () => {
+                                    const res = await deleteArticle(a.id);
+                                    setConfirmState(null);
+                                    if (res?.error) {
+                                      setNotice({ type: "error", text: res.error });
+                                    } else {
+                                      setNotice({
+                                        type: "success",
+                                        text: `Artikel "${a.title}" berhasil dihapus.`,
+                                      });
+                                    }
+                                  }),
                               })
                             }
                           >
@@ -1088,6 +1656,8 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
           </div>
         )}
       </div>
+      {previewModal}
+      {confirmModal}
     </div>
   );
 }

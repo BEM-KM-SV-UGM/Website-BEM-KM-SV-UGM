@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeftIcon } from "@solar-icons/react/line-duotone/arrow-left";
@@ -87,6 +88,73 @@ function SidebarCard({ article }) {
 
 export default function ArticleDetail({ article }) {
   const [shareOpen, setShareOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [zoomed, setZoomed] = useState(false);
+  const touchStartXRef = useRef(null);
+
+  const externalDocPhotos = (
+    Array.isArray(article?.documentationPhotos) ? article.documentationPhotos : []
+  )
+    .slice(0, 6)
+    .map(normalizeExternalPhotoUrl)
+    .filter(Boolean);
+  const hasRealHeader =
+    Boolean(article?.thumbnail) &&
+    !String(article.thumbnail).includes("/images/news/placeholder.svg");
+  const docPhotos = Array.from(
+    new Set([...(hasRealHeader ? [article.thumbnail] : []), ...externalDocPhotos])
+  );
+
+  const openLightbox = (idx) => {
+    setZoomed(false);
+    setLightboxIndex(idx);
+  };
+
+  const closeLightbox = () => {
+    setZoomed(false);
+    setLightboxIndex(null);
+  };
+
+  const goNextPhoto = () => {
+    setZoomed(false);
+    setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % docPhotos.length));
+  };
+
+  const goPrevPhoto = () => {
+    setZoomed(false);
+    setLightboxIndex((prev) =>
+      prev === null ? null : (prev - 1 + docPhotos.length) % docPhotos.length
+    );
+  };
+
+  useEffect(() => {
+    if (lightboxIndex === null) return undefined;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setZoomed(false);
+        setLightboxIndex(null);
+      } else if (e.key === "ArrowRight" && docPhotos.length > 1) {
+        setZoomed(false);
+        setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % docPhotos.length));
+      } else if (e.key === "ArrowLeft" && docPhotos.length > 1) {
+        setZoomed(false);
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev - 1 + docPhotos.length) % docPhotos.length
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [lightboxIndex, docPhotos.length]);
 
   if (!article) {
     return (
@@ -102,10 +170,6 @@ export default function ArticleDetail({ article }) {
       ? article.divisions
       : [article.ministry, article.division].filter(Boolean);
   const involvedPeople = Array.isArray(article.involvedPeople) ? article.involvedPeople : [];
-  const docPhotos = (Array.isArray(article.documentationPhotos) ? article.documentationPhotos : [])
-    .slice(0, 6)
-    .map(normalizeExternalPhotoUrl)
-    .filter(Boolean);
   const related = article.relatedArticles ?? [];
 
   const galleryCountClass =
@@ -238,7 +302,7 @@ export default function ArticleDetail({ article }) {
             </section>
           )}
 
-          {/* Dokumentasi Foto Eksternal (maks 6, non-clickable, auto-layout) */}
+          {/* Dokumentasi Foto (header default + eksternal, dapat diperbesar) */}
           {docPhotos.length > 0 && (
             <section className={styles.docSection} aria-label="Dokumentasi Kegiatan">
               <div className={styles.docHead}>
@@ -251,15 +315,40 @@ export default function ArticleDetail({ article }) {
               >
                 {docPhotos.map((src, idx) => (
                   <figure key={`${src}-${idx}`} className={styles.docItem}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={src}
-                      alt={`Dokumentasi ${article.title} ${idx + 1}`}
-                      loading={idx < 2 ? "eager" : "lazy"}
-                      decoding="async"
-                      draggable={false}
-                      className={styles.docImg}
-                    />
+                    <button
+                      type="button"
+                      className={styles.docTrigger}
+                      onClick={() => openLightbox(idx)}
+                      aria-label={`Perbesar foto dokumentasi ${idx + 1} dari ${docPhotos.length}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={src}
+                        alt={`Dokumentasi ${article.title} ${idx + 1}`}
+                        loading={idx < 2 ? "eager" : "lazy"}
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        draggable={false}
+                        className={styles.docImg}
+                      />
+                      <span className={styles.docExpandBadge} aria-hidden="true">
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.1"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <polyline points="15 3 21 3 21 9" />
+                          <polyline points="9 21 3 21 3 15" />
+                          <line x1="21" y1="3" x2="14" y2="10" />
+                          <line x1="3" y1="21" x2="10" y2="14" />
+                        </svg>
+                      </span>
+                    </button>
                   </figure>
                 ))}
               </div>
@@ -285,6 +374,167 @@ export default function ArticleDetail({ article }) {
         onClose={() => setShareOpen(false)}
         article={article}
       />
+
+      {lightboxIndex !== null &&
+        docPhotos[lightboxIndex] &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={styles.lightboxBackdrop}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Galeri foto dokumentasi"
+            onClick={closeLightbox}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            <div
+              className={styles.lightboxShell}
+              onClick={(e) => e.stopPropagation()}
+              onTouchStart={(e) => {
+                if (e.touches.length === 1 && !zoomed) {
+                  touchStartXRef.current = e.touches[0].clientX;
+                }
+              }}
+              onTouchEnd={(e) => {
+                if (touchStartXRef.current === null || docPhotos.length <= 1 || zoomed) return;
+                const deltaX = e.changedTouches[0].clientX - touchStartXRef.current;
+                touchStartXRef.current = null;
+                if (Math.abs(deltaX) >= 48) {
+                  if (deltaX < 0) goNextPhoto();
+                  else goPrevPhoto();
+                }
+              }}
+            >
+              <header className={styles.lightboxTopBar}>
+                <div className={styles.lightboxMeta}>
+                  <span className={styles.lightboxCounter}>
+                    {lightboxIndex + 1} / {docPhotos.length}
+                  </span>
+                  <span className={styles.lightboxTitle}>{article.title}</span>
+                </div>
+
+                <div className={styles.lightboxTopActions}>
+                  <button
+                    type="button"
+                    className={`${styles.lightboxIconBtn} ${zoomed ? styles.lightboxIconBtnActive : ""}`}
+                    onClick={() => setZoomed((prev) => !prev)}
+                    aria-label={zoomed ? "Perkecil tampilan foto" : "Perbesar tampilan foto"}
+                    title={zoomed ? "Reset zoom" : "Perbesar"}
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="11" r="7" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                      <line x1="8" y1="11" x2="14" y2="11" />
+                      {!zoomed && <line x1="11" y1="8" x2="11" y2="14" />}
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.lightboxIconBtn}
+                    onClick={closeLightbox}
+                    aria-label="Tutup galeri"
+                    title="Tutup (Esc)"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+              </header>
+
+              <div className={styles.lightboxBody}>
+                {docPhotos.length > 1 && (
+                  <button
+                    type="button"
+                    className={`${styles.lightboxNavBtn} ${styles.lightboxPrevDesktop}`}
+                    onClick={goPrevPhoto}
+                    aria-label="Foto sebelumnya"
+                  >
+                    <ArrowLeftIcon size={18} />
+                  </button>
+                )}
+
+                <div className={styles.lightboxStage}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    key={docPhotos[lightboxIndex]}
+                    src={docPhotos[lightboxIndex]}
+                    alt={`Dokumentasi ${article.title} ${lightboxIndex + 1}`}
+                    referrerPolicy="no-referrer"
+                    draggable={false}
+                    onClick={() => setZoomed((prev) => !prev)}
+                    className={`${styles.lightboxImg} ${zoomed ? styles.lightboxImgZoomed : ""}`}
+                  />
+                </div>
+
+                {docPhotos.length > 1 && (
+                  <button
+                    type="button"
+                    className={`${styles.lightboxNavBtn} ${styles.lightboxNextDesktop}`}
+                    onClick={goNextPhoto}
+                    aria-label="Foto berikutnya"
+                  >
+                    <ArrowRightIcon size={18} />
+                  </button>
+                )}
+              </div>
+
+              {docPhotos.length > 1 && (
+                <div className={styles.lightboxFilmstripWrap}>
+                  <div className={styles.lightboxFilmstrip} role="tablist" aria-label="Pilih foto">
+                    {docPhotos.map((src, idx) => {
+                      const active = idx === lightboxIndex;
+                      return (
+                        <button
+                          key={`thumb-${src}-${idx}`}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          aria-label={`Lihat foto ${idx + 1}`}
+                          onClick={() => openLightbox(idx)}
+                          className={`${styles.lightboxThumbBtn} ${
+                            active ? styles.lightboxThumbActive : ""
+                          }`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={src}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            draggable={false}
+                            className={styles.lightboxThumbImg}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
