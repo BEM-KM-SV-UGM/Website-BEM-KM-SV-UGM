@@ -781,6 +781,21 @@
 
   .cabinetDropdownTrigger {
     max-width: 100%;
+    min-height: 44px;
+  }
+
+  .videoProfileBtn,
+  .tabBtn,
+  .downloadBtn {
+    min-height: 44px;
+  }
+
+  .lpjEmptyIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--neutral-700);
+    opacity: 1;
   }
 
   .cabinetDropdownMenu {
@@ -789,8 +804,12 @@
     transform: translateX(-50%);
     min-width: min(260px, calc(100vw - 32px));
     max-width: calc(100vw - 32px);
-    max-height: 60vh;
+    max-height: 60dvh;
     overflow-y: auto;
+  }
+
+  .cabinetDropdownItem {
+    min-height: 44px;
   }
 
   .modalBackdrop {
@@ -800,6 +819,8 @@
   .closeBtn {
     top: 8px;
     right: 8px;
+    width: 44px;
+    height: 44px;
   }
 }
 

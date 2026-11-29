@@ -39,50 +39,62 @@
   transform: translateY(-6px) rotate(-45deg);
 }
 
+/* Overlay hanya menutupi area konten di bawah navbar agar warna navbar tetap solid (#FFFFFF). */
 .backdrop {
   position: fixed;
-  inset: 0;
-  z-index: 0;
-  background-color: rgba(4, 20, 104, 0.25);
+  top: calc(var(--navbar-height, 64px) + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 98;
+  background-color: rgba(4, 20, 104, 0.38);
+  backdrop-filter: blur(2px);
   animation: fadeIn 0.15s ease-out;
 }
 
-/* Panel menu selebar layar, menempel tepat di bawah navbar
-   (containing block: .inner pada Navbar yang position: relative). */
+/* Panel menu selebar layar, menempel tepat di bawah fixed navbar. */
 .menu {
-  position: absolute;
-  top: 100%;
+  position: fixed;
+  top: calc(var(--navbar-height, 64px) + env(safe-area-inset-top, 0px));
   left: 0;
   right: 0;
-  z-index: 1;
+  z-index: 99;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-1);
-  max-height: calc(100dvh - 64px);
+  max-height: calc(100dvh - var(--navbar-height, 64px) - env(safe-area-inset-top, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--spacing-3) var(--spacing-5) var(--spacing-5);
-  background-color: var(--color-background);
-  border-top: var(--stroke-0) solid var(--color-border);
-  border-bottom: var(--stroke-0) solid var(--color-border);
+  padding: var(--spacing-4) var(--spacing-5) calc(var(--spacing-5) + env(safe-area-inset-bottom, 0px));
+  background-color: var(--neutral-100);
+  border-top: var(--stroke-0) solid var(--neutral-500);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
   box-shadow: var(--shadow-e3);
   animation: slideDown 0.18s ease-out;
 }
 
 .link {
-  display: block;
-  padding: var(--spacing-3) var(--spacing-3);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--spacing-2) var(--spacing-3);
   border-radius: var(--radius-2);
-  color: var(--color-text);
+  color: var(--neutral-1000);
   font-size: var(--text-b2);
   line-height: var(--lh-b2);
   font-weight: 500;
   text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .link:hover {
   background-color: var(--neutral-300);
   color: var(--primary-400);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--primary-400);
+  outline-offset: -2px;
 }
 
 .linkActive {
@@ -91,40 +103,67 @@
   font-weight: 700;
 }
 
+.linkActive:hover {
+  background-color: var(--primary-100);
+  color: var(--primary-500);
+}
+
 .subGroup {
   display: flex;
   flex-direction: column;
+  gap: var(--spacing-0);
+  margin-top: var(--spacing-1);
+  padding-top: var(--spacing-2);
+  border-top: var(--stroke-0) solid var(--neutral-500);
 }
 
 .subGroupLabel {
-  padding: var(--spacing-3) var(--spacing-3) var(--spacing-1);
+  padding: var(--spacing-1) var(--spacing-3);
   color: var(--neutral-800);
   font-size: var(--text-b4);
+  line-height: var(--lh-b4);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
 
 .subLink {
-  padding-left: var(--spacing-6);
+  padding-left: var(--spacing-5);
 }
 
 .contactBtn {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-height: 44px;
   margin-top: var(--spacing-3);
   padding: var(--spacing-3) var(--spacing-4);
+  border: none;
   border-radius: var(--radius-3);
   background-color: var(--primary-400);
   color: var(--neutral-100);
+  font-family: inherit;
+  font-size: var(--text-b3);
+  line-height: var(--lh-b3);
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .contactBtn:hover {
   background-color: var(--primary-500);
   color: var(--neutral-100);
+}
+
+.contactBtn:active {
+  background-color: var(--primary-600);
+}
+
+.contactBtn:focus-visible {
+  outline: 2px solid var(--primary-400);
+  outline-offset: 2px;
 }
 
 @keyframes fadeIn {
@@ -151,11 +190,35 @@
     width: 44px;
     height: 44px;
     padding: 0;
-    border: var(--stroke-0) solid var(--color-border);
+    border: var(--stroke-0) solid var(--neutral-500);
     border-radius: var(--radius-2);
-    background: var(--color-surface);
-    color: var(--color-text);
+    background-color: var(--neutral-100);
+    color: var(--neutral-1000);
     cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .toggle:hover {
+    background-color: var(--neutral-300);
+    border-color: var(--neutral-600);
+    color: var(--primary-400);
+  }
+
+  .toggleOpen {
+    background-color: var(--primary-10);
+    border-color: var(--primary-200);
+    color: var(--primary-400);
+  }
+
+  .toggleOpen:hover {
+    background-color: var(--primary-100);
+    border-color: var(--primary-300);
+    color: var(--primary-500);
+  }
+
+  .toggle:focus-visible {
+    outline: 2px solid var(--primary-400);
+    outline-offset: 2px;
   }
 }
 

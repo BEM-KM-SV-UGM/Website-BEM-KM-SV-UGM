@@ -38,13 +38,15 @@
 
 .card {
   background-color: var(--neutral-100);
+  border: var(--stroke-0) solid var(--neutral-500);
   border-radius: var(--radius-3);
   box-shadow: var(--shadow-e1);
   overflow: hidden;
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .card:hover {
+  border-color: var(--primary-200);
   box-shadow: var(--shadow-e2);
 }
 
@@ -60,9 +62,14 @@
   cursor: pointer;
 }
 
+.trigger:focus-visible {
+  outline: 2px solid var(--primary-400);
+  outline-offset: -2px;
+}
+
 .accentBar {
-  width: 4px;
-  height: 24px;
+  width: 3px;
+  height: 22px;
   border-radius: var(--radius-full);
   background-color: var(--secondary-500);
   flex-shrink: 0;
@@ -71,15 +78,31 @@
 .question {
   flex: 1;
   font-size: var(--text-b2);
-  line-height: var(--lh-b2);
-  font-weight: 500;
+  line-height: 1.45;
+  font-weight: 600;
   color: var(--neutral-1000);
 }
 
-.chevron {
-  color: var(--primary-400);
+.chevronWrap {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background-color: var(--neutral-300);
+  color: var(--neutral-900);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.cardOpen .chevronWrap {
+  background-color: var(--primary-10);
+  color: var(--primary-400);
+}
+
+.chevron {
+  transition: transform 0.22s ease;
 }
 
 .chevronOpen {
@@ -87,10 +110,12 @@
 }
 
 .answer {
-  padding: 0 var(--spacing-5) var(--spacing-4) calc(var(--spacing-5) + 4px + var(--spacing-3));
+  padding: var(--spacing-4) var(--spacing-5);
+  border-top: var(--stroke-0) solid var(--neutral-500);
+  background-color: var(--neutral-200);
   font-size: var(--text-b3);
-  line-height: var(--lh-b3);
-  color: var(--neutral-800);
+  line-height: 1.65;
+  color: var(--neutral-900);
 }
 
 .answer p {
@@ -121,7 +146,7 @@
 @media (max-width: 768px) {
   .title {
     font-size: var(--text-h5);
-    line-height: var(--lh-h5);
+    line-height: 1.3;
   }
 
   .subtitle {
@@ -132,6 +157,15 @@
   .grid {
     grid-template-columns: 1fr;
   }
+
+  .trigger {
+    min-height: 48px;
+  }
+
+  .cta.cta {
+    min-height: 44px;
+    width: 100%;
+  }
 }
 
 @media (max-width: 480px) {
@@ -140,19 +174,28 @@
     padding-bottom: var(--spacing-8);
   }
 
+  .grid {
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-6);
+  }
+
   .title {
     font-size: var(--text-h6);
-    line-height: var(--lh-h6);
+    line-height: 1.3;
   }
-}
 
-@media (max-width: 480px) {
   .trigger {
     padding: var(--spacing-4);
+    gap: var(--spacing-3);
+  }
+
+  .question {
+    font-size: var(--text-b3);
+    line-height: 1.5;
   }
 
   .answer {
-    padding: 0 var(--spacing-4) var(--spacing-4) calc(var(--spacing-4) + 4px + var(--spacing-3));
+    padding: var(--spacing-3) var(--spacing-4) var(--spacing-4);
   }
 }
 
@@ -170,6 +213,7 @@
 }
 
 .cardOpen {
+  border-color: var(--primary-300);
   box-shadow: var(--shadow-e2);
 }
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DownloadSquareIcon } from "@solar-icons/react/bold-duotone/download-square";
+import { DocumentTextIcon } from "@solar-icons/react/line-duotone/document-text";
 import styles from "./Kesekretariatan.module.css";
 
 const TAB_LABELS = {
@@ -80,7 +81,9 @@ export default function CabinetLpj({ lpj, reports }) {
             </div>
           ) : (
             <div className={styles.lpjEmptyState}>
-              <span className={styles.lpjEmptyIcon}>📄</span>
+              <span className={styles.lpjEmptyIcon} aria-hidden="true">
+                <DocumentTextIcon size={44} />
+              </span>
               <p className={styles.lpjEmptyTitle}>{TAB_LABELS[activeTab]} Belum Tersedia</p>
               <p className={styles.lpjEmptyDesc}>
                 Laporan ini belum diunggah. Pantau terus laman ini untuk pembaruan terkini.

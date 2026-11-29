@@ -5,7 +5,7 @@ import {
 } from "@/features/uni-vokasi/data/organizations";
 
 export const metadata = {
-  title: "Keluarga Mahasiswa | Uni-Vokasi BEM KM SV UGM",
+  title: "Keluarga Mahasiswa | Uni-Vokasi",
   description: uniVokasiPages.keluargaMahasiswa.description,
 };
 

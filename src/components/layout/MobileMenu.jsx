@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navigation } from "@/config/navigation";
-import { siteConfig } from "@/config/site";
 import styles from "./MobileMenu.module.css";
 
 function isActive(pathname, href) {
@@ -12,7 +11,7 @@ function isActive(pathname, href) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export default function MobileMenu() {
+export default function MobileMenu({ onOpenContact }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -42,7 +41,7 @@ export default function MobileMenu() {
     <div className={styles.wrapper}>
       <button
         type="button"
-        className={styles.toggle}
+        className={`${styles.toggle} ${open ? styles.toggleOpen : ""}`}
         aria-expanded={open}
         aria-controls="mobile-nav"
         aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"}
@@ -87,15 +86,16 @@ export default function MobileMenu() {
                 </Link>
               )
             )}
-            <a
-              href={siteConfig.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setOpen(false)}
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onOpenContact?.();
+              }}
               className={styles.contactBtn}
             >
               Narahubung (WhatsApp)
-            </a>
+            </button>
           </nav>
         </>
       ) : null}

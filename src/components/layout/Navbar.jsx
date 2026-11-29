@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import MobileMenu from "@/components/layout/MobileMenu";
+import ContactConfirmModal from "@/components/shared/ContactConfirmModal";
 import Button from "@/components/ui/Button";
 import { navigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
@@ -17,12 +19,18 @@ function isActive(pathname, href) {
   return pathname.startsWith(href);
 }
 
-export default function Navbar() {
+export default function Navbar({ siteSettings }) {
   const pathname = usePathname();
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+
+  const contactName = siteSettings?.contactName;
+  const contactDivision = siteSettings?.contactDivision;
+  const whatsappUrl = siteSettings?.whatsappUrl || siteConfig.whatsappUrl;
 
   return (
-    <header className={styles.header}>
-      <div className={`container ${styles.inner}`}>
+    <>
+      <header className={styles.header}>
+        <div className={`container ${styles.inner}`}>
         <Link href="/" className={styles.brand} aria-label="Beranda Badan Eksekutif Mahasiswa">
           <Image
             src="/icons/Logo.webp"
@@ -103,19 +111,27 @@ export default function Navbar() {
           })}
         </nav>
 
-        <div className={styles.actions}>
-          <Button
-            href={siteConfig.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            icon={<ChatSquareCallIcon size={24} />}
-            className={styles.narahubungBtn}
-          >
-            Narahubung
-          </Button>
-          <MobileMenu />
+          <div className={styles.actions}>
+            <Button
+              type="button"
+              icon={<ChatSquareCallIcon size={24} />}
+              className={styles.narahubungBtn}
+              onClick={() => setContactModalOpen(true)}
+            >
+              Narahubung
+            </Button>
+            <MobileMenu onOpenContact={() => setContactModalOpen(true)} />
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      <ContactConfirmModal
+        open={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+        contactName={contactName}
+        contactDivision={contactDivision}
+        whatsappUrl={whatsappUrl}
+      />
+    </>
   );
 }

@@ -42,7 +42,10 @@ create table if not exists articles (
   thumbnail_id text,
   category_id int references article_categories(id) on delete set null,
   division text,
+  divisions jsonb default '[]'::jsonb,
   ministry text,
+  involved_people jsonb default '[]'::jsonb,
+  documentation_photos jsonb default '[]'::jsonb,
   featured boolean default false,
   published boolean default false,
   published_at timestamptz,
@@ -113,6 +116,18 @@ create table if not exists univokasi_contents (
   updated_at timestamptz default now()
 );
 
+create table if not exists site_settings (
+  id int primary key default 1 check (id = 1),
+  contact_name text,
+  contact_division text,
+  whatsapp_url text,
+  email text,
+  instagram_url text,
+  youtube_url text,
+  tiktok_url text,
+  updated_at timestamptz default now()
+);
+
 create table if not exists activity_logs (
   id bigserial primary key,
   user_id uuid references profiles(id),
@@ -171,6 +186,7 @@ alter table gallery_categories enable row level security;
 alter table cabinet_reports enable row level security;
 alter table aduan_links enable row level security;
 alter table univokasi_contents enable row level security;
+alter table site_settings enable row level security;
 
 create policy "public read faq_categories" on faq_categories for select using (true);
 create policy "public read article_categories" on article_categories for select using (true);
@@ -178,6 +194,7 @@ create policy "public read gallery_categories" on gallery_categories for select 
 create policy "public read cabinet_reports" on cabinet_reports for select using (true);
 create policy "public read aduan_links" on aduan_links for select using (true);
 create policy "public read univokasi_contents" on univokasi_contents for select using (true);
+create policy "public read site_settings" on site_settings for select using (true);
 
 create policy "admin full access faq_categories" on faq_categories for all using (auth.role() = 'authenticated');
 create policy "admin full access article_categories" on article_categories for all using (auth.role() = 'authenticated');
@@ -185,6 +202,7 @@ create policy "admin full access gallery_categories" on gallery_categories for a
 create policy "admin full access cabinet_reports" on cabinet_reports for all using (auth.role() = 'authenticated');
 create policy "admin full access aduan_links" on aduan_links for all using (auth.role() = 'authenticated');
 create policy "admin full access univokasi_contents" on univokasi_contents for all using (auth.role() = 'authenticated');
+create policy "admin full access site_settings" on site_settings for all using (auth.role() = 'authenticated');
 
 -- Constraint 14 Biro / Kementerian / Pengurus Inti pada tabel articles
 alter table articles drop constraint if exists articles_division_check;
@@ -206,3 +224,8 @@ alter table articles add constraint articles_division_check check (
     'Kementerian Sosial Masyarakat'
   )
 );
+
+-- Kolom tambahan Vokasipedia (multi biro, pihak terlibat, dokumentasi eksternal)
+alter table articles add column if not exists divisions jsonb default '[]'::jsonb;
+alter table articles add column if not exists involved_people jsonb default '[]'::jsonb;
+alter table articles add column if not exists documentation_photos jsonb default '[]'::jsonb;

@@ -9,8 +9,15 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Vokasipedia | BEM KM SV UGM",
+  title: "Vokasipedia",
   description: "Pusat artikel, berita, dan informasi BEM KM Sekolah Vokasi UGM.",
+  alternates: { canonical: "/vokasipedia" },
+  openGraph: {
+    type: "website",
+    url: "/vokasipedia",
+    title: "Vokasipedia | BEM KM SV UGM",
+    description: "Pusat artikel, berita, dan informasi BEM KM Sekolah Vokasi UGM.",
+  },
 };
 
 export default async function VokasipediaPage() {

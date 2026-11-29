@@ -13,6 +13,7 @@ import { LayersIcon } from "@solar-icons/react/line-duotone/layers";
 import { UserIcon } from "@solar-icons/react/line-duotone/user";
 import { ShieldUserIcon } from "@solar-icons/react/line-duotone/shield-user";
 import { UserCircleIcon } from "@solar-icons/react/line-duotone/user-circle";
+import { SettingsIcon } from "@solar-icons/react/line-duotone/settings";
 import { logout } from "@/app/admin/login/actions";
 import styles from "./AdminSidebar.module.css";
 
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
   { href: "/admin/galeri", label: "Galeri", Icon: GalleryIcon, roles: ["super_admin", "admin"] },
   { href: "/admin/univokasi", label: "Uni Vokasi", Icon: UserIcon, roles: ["super_admin", "admin"] },
   { href: "/admin/faq", label: "FAQ", Icon: ChatRoundQuestionMarkIcon, roles: ["super_admin", "admin"] },
+  { href: "/admin/kontak", label: "Kontak & Medsos", Icon: SettingsIcon, roles: ["super_admin", "admin"] },
   {
     href: "/admin/pengguna",
     labelByRole: { super_admin: "Kelola Pengguna", admin: "Daftar Editor" },

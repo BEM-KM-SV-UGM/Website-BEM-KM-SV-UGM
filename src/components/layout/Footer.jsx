@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { getSiteSettings } from "@/lib/site-settings";
 import styles from "./Footer.module.css";
 
 const footerColumns = [
@@ -36,7 +37,11 @@ const footerColumns = [
   },
 ];
 
-export default function Footer() {
+export default async function Footer({ settings: initialSettings }) {
+  const settings = initialSettings || (await getSiteSettings());
+  const email = settings.email;
+  const socials = settings.socials;
+
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.inner}`}>
@@ -74,14 +79,14 @@ export default function Footer() {
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
             </span>
-            <a href={`mailto:${siteConfig.email}`} className={styles.emailLink}>
-              {siteConfig.email}
+            <a href={`mailto:${email}`} className={styles.emailLink}>
+              {email}
             </a>
           </div>
 
           <div className={styles.socials}>
             <a
-              href={siteConfig.socials.youtube}
+              href={socials.youtube}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.socialBtn}
@@ -92,7 +97,7 @@ export default function Footer() {
               </svg>
             </a>
             <a
-              href={siteConfig.socials.instagram}
+              href={socials.instagram}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.socialBtn}
@@ -114,7 +119,7 @@ export default function Footer() {
               </svg>
             </a>
             <a
-              href={siteConfig.socials.tiktok}
+              href={socials.tiktok}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.socialBtn}

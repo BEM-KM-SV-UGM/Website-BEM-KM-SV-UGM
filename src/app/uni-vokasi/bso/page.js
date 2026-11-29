@@ -5,7 +5,7 @@ import {
 } from "@/features/uni-vokasi/data/organizations";
 
 export const metadata = {
-  title: "BSO (Badan Semi Otonom) | Uni-Vokasi BEM KM SV UGM",
+  title: "BSO (Badan Semi Otonom) | Uni-Vokasi",
   description: uniVokasiPages.bso.description,
 };
 

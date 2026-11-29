@@ -7,7 +7,7 @@ import { getCabinets } from "@/features/kesekretariatan/services/cabinet.service
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Kesekretariatan | BEM KM SV UGM",
+  title: "Kesekretariatan",
   description: "Profil kabinet, visi misi, dan laporan pertanggungjawaban BEM KM SV UGM.",
 };
 
