@@ -1,12 +1,42 @@
+import crypto from "crypto";
 import { redirect } from "next/navigation";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { formatTitleCaseName } from "@/lib/utils/format";
 
 export { formatTitleCaseName };
 
-export const SUPERADMIN_EMAIL = "bemkm.sv@ugm.ac.id";
-export const SUPERADMIN_PASSWORD = "BEMKMSVUGM#SUPERADMIN!!UGM";
-export const DEFAULT_USER_PASSWORD = "password123";
+export const SUPERADMIN_EMAIL = (
+  process.env.SUPERADMIN_EMAIL || "bemkm.sv@ugm.ac.id"
+).toLowerCase();
+
+export const MIN_PASSWORD_LENGTH = 10;
+
+const PW_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const PW_LOWER = "abcdefghijkmnopqrstuvwxyz";
+const PW_DIGITS = "23456789";
+const PW_SYMBOLS = "!@#$%&*?";
+const PW_ALL = PW_UPPER + PW_LOWER + PW_DIGITS + PW_SYMBOLS;
+
+/**
+ * Generate password sementara acak yang kuat (cryptographically secure).
+ */
+export function generateTemporaryPassword(length = 14) {
+  const pick = (charset) => charset[crypto.randomInt(charset.length)];
+  const chars = [
+    pick(PW_UPPER),
+    pick(PW_LOWER),
+    pick(PW_DIGITS),
+    pick(PW_SYMBOLS),
+  ];
+  while (chars.length < length) {
+    chars.push(pick(PW_ALL));
+  }
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
+}
 
 export const ROLE_LABELS = {
   super_admin: "Super Admin",

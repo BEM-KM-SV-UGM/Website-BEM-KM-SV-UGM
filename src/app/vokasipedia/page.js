@@ -3,10 +3,10 @@ import ArticleList from "@/features/vokasipedia/components/ArticleList";
 import {
   getArticles,
   getDivisions,
-  getFeaturedArticles,
+  pickFeaturedArticles,
 } from "@/features/vokasipedia/services/article.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "Vokasipedia",
@@ -21,11 +21,11 @@ export const metadata = {
 };
 
 export default async function VokasipediaPage() {
-  const [articles, featuredArticles, divisions] = await Promise.all([
+  const [articles, divisions] = await Promise.all([
     getArticles(),
-    getFeaturedArticles(),
     getDivisions(),
   ]);
+  const featuredArticles = pickFeaturedArticles(articles);
 
   return (
     <>

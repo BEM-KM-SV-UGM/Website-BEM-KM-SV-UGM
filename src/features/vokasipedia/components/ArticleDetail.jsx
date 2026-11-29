@@ -44,7 +44,9 @@ function SidebarCard({ article }) {
           src={article.thumbnail}
           alt={article.title}
           fill
-          sizes="430px"
+          sizes="(max-width: 768px) 100vw, 430px"
+          loading="eager"
+          quality={75}
           className={styles.sidebarCardImg}
         />
       </div>
@@ -108,7 +110,9 @@ export default function ArticleDetail({ article }) {
           alt={article.title}
           fill
           priority
-          sizes="100vw"
+          loading="eager"
+          quality={82}
+          sizes="(max-width: 768px) 100vw, 1440px"
           className={styles.heroImage}
         />
       </div>
@@ -134,15 +138,38 @@ export default function ArticleDetail({ article }) {
             </button>
           </div>
 
-          {/* Chips kementerian / biro (bisa lebih dari 1) */}
+          {/* Chips kementerian / biro (desktop wrap, mobile 1 baris running jika > 1) */}
           {chips.length > 0 && (
-            <div className={styles.chips}>
-              {chips.map((chip) => (
-                <Chip key={chip} variant="warning">
-                  {chip}
-                </Chip>
-              ))}
-            </div>
+            <>
+              <div className={`${styles.chips} ${styles.chipsDesktop}`}>
+                {chips.map((chip) => (
+                  <Chip key={chip} variant="warning">
+                    {chip}
+                  </Chip>
+                ))}
+              </div>
+
+              <div className={styles.chipsMobile}>
+                {chips.length === 1 ? (
+                  <Chip variant="warning">{chips[0]}</Chip>
+                ) : (
+                  <div className={styles.chipsMarquee}>
+                    <div className={styles.chipsTrack}>
+                      {chips.map((chip, index) => (
+                        <Chip key={`m-a-${index}`} variant="warning">
+                          {chip}
+                        </Chip>
+                      ))}
+                      {chips.map((chip, index) => (
+                        <Chip key={`m-b-${index}`} variant="warning" aria-hidden="true">
+                          {chip}
+                        </Chip>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
           )}
 
           {/* Judul — H-3 */}
@@ -176,7 +203,14 @@ export default function ArticleDetail({ article }) {
             </button>
           </div>
 
-          {/* Section Pihak yang Terlibat */}
+          {/* Isi artikel — B-1 Neutral-900 */}
+          <div className={styles.content}>
+            {article.content.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+
+          {/* Section Pihak yang Terlibat (di bawah body artikel agar artikel tidak terasa terskip) */}
           {involvedPeople.length > 0 && (
             <section className={styles.involvedSection} aria-label="Pihak yang terlibat">
               <h2 className={styles.involvedTitle}>Pihak yang Terlibat</h2>
@@ -191,13 +225,6 @@ export default function ArticleDetail({ article }) {
               </ul>
             </section>
           )}
-
-          {/* Isi artikel — B-1 Neutral-900 */}
-          <div className={styles.content}>
-            {article.content.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
 
           {/* Dokumentasi Foto Eksternal (maks 6, non-clickable, auto-layout) */}
           {docPhotos.length > 0 && (
@@ -216,7 +243,8 @@ export default function ArticleDetail({ article }) {
                     <img
                       src={src}
                       alt={`Dokumentasi ${article.title} ${idx + 1}`}
-                      loading="lazy"
+                      loading={idx < 2 ? "eager" : "lazy"}
+                      decoding="async"
                       draggable={false}
                       className={styles.docImg}
                     />

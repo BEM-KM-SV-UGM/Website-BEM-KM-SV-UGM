@@ -4,7 +4,7 @@ import VisionMission from "@/features/kesekretariatan/components/VisionMission";
 import CabinetLpj from "@/features/kesekretariatan/components/CabinetLpj";
 import { getCabinets } from "@/features/kesekretariatan/services/cabinet.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "Kesekretariatan",

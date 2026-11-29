@@ -1,7 +1,7 @@
 import AduanVokasiClient from "@/features/aduan-vokasi/components/AduanVokasiClient";
 import { getAduanLinks } from "@/features/aduan-vokasi/services/aduan.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "Aduan Vokasi",

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import CabinetDetail from "@/features/kesekretariatan/components/CabinetDetail";
 import { getCabinetBySlug } from "@/features/kesekretariatan/services/cabinet.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

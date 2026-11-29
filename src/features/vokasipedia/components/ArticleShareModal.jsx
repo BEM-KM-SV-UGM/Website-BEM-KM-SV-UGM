@@ -300,7 +300,7 @@ export default function ArticleShareModal({ open, onClose, article }) {
   const articleUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/vokasipedia/${article.slug}`
-      : `https://bemkmsv.ugm.ac.id/vokasipedia/${article.slug}`;
+      : `https://bemkmsvugm.com/vokasipedia/${article.slug}`;
 
   const dateLabel = formatDateShort(article.date);
 

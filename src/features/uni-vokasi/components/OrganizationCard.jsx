@@ -20,6 +20,8 @@ export default function OrganizationCard({
             alt={`Logo ${shortName || name}`}
             fill
             sizes="(max-width: 640px) 80vw, (max-width: 1024px) 40vw, 240px"
+            loading="eager"
+            unoptimized
             className={styles.logoImg}
           />
         </div>

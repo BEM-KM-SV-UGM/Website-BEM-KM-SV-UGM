@@ -7,8 +7,8 @@ import { siteConfig } from "@/config/site";
 import { homeContent } from "../data/home";
 import ContactConfirmModal from "@/components/shared/ContactConfirmModal";
 import styles from "./Hero.module.css";
-import { ArrowRightUpIcon } from '@solar-icons/react/line-duotone/arrow-right-up'
-import ArticleCard from "@/components/ui/ArticleCard";
+import { ArrowRightUpIcon } from '@solar-icons/react/line-duotone/arrow-right-up';
+import { AltArrowDownIcon } from '@solar-icons/react/line-duotone/alt-arrow-down';
 
 // Ikon panah keluar (↗) untuk button "Layanan Aduan Vokasi".
 function ExternalArrowIcon() {
@@ -30,31 +30,13 @@ function ExternalArrowIcon() {
   );
 }
 
-function ChevronDownIcon() {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
 // Jumlah kolom gradasi hero (7 kiri + 2 tengah + 7 kanan, simetris).
 const COLUMN_COUNT = 16;
 
 // Progress scroll 0 → 1 (0 saat hero masih di puncak viewport, 1 saat
 // hero habis terlewat) disimpan sebagai CSS variable --parallax pada section,
 // dipakai CSS module untuk menggerakkan penutup biru secara parallax.
-export default function Hero({ whatsappUrl, contactName, contactDivision }) {
+export default function Hero({ contacts, whatsappUrl, contactName, contactDivision }) {
   const heroRef = useRef(null);
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const contactHref = whatsappUrl || siteConfig.whatsappUrl;
@@ -127,6 +109,7 @@ export default function Hero({ whatsappUrl, contactName, contactDivision }) {
             alt="Logo BEM KM SV UGM"
             width={48}
             height={48}
+            priority
             className={styles.logo}
             priority
           />
@@ -220,15 +203,15 @@ export default function Hero({ whatsappUrl, contactName, contactDivision }) {
           ))}
         </div>
         <div className={styles.sheen} />
-        <div className={styles.closing}>
-          <span className={styles.scrollCue}>
-            <ChevronDownIcon />
-          </span>
-        </div>
+        <div className={styles.closing} />
+        <span className={styles.scrollCue} aria-hidden="true">
+          <AltArrowDownIcon size={22} className={styles.scrollCueIcon} />
+        </span>
       </div>
       <ContactConfirmModal
         open={contactModalOpen}
         onClose={() => setContactModalOpen(false)}
+        contacts={contacts}
         contactName={contactName}
         contactDivision={contactDivision}
         whatsappUrl={contactHref}

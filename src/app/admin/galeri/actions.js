@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { uploadToImageKit } from "@/lib/uploadImage";
+import { deleteFromImageKit, uploadToImageKit } from "@/lib/uploadImage";
 import { requireActionRole } from "@/lib/auth";
 
 export async function createGalleryCategory(formData) {
@@ -33,7 +33,23 @@ export async function saveGalleryItem(formData) {
     category_id: categoryId ? Number(categoryId) : null,
   };
 
-  const uploaded = await uploadToImageKit(formData.get("image"), "/bem-km-sv/gallery/");
+  let oldImageId = null;
+  if (id) {
+    const { data: existing } = await supabase
+      .from("gallery_items")
+      .select("image_id")
+      .eq("id", Number(id))
+      .maybeSingle();
+    oldImageId = existing?.image_id || null;
+  }
+
+  let uploaded;
+  try {
+    uploaded = await uploadToImageKit(formData.get("image"), "/bem-km-sv/gallery/");
+  } catch (err) {
+    return { error: err?.message || "Gagal mengunggah gambar." };
+  }
+
   if (uploaded) {
     payload.image_url = uploaded.url;
     payload.image_id = uploaded.fileId;
@@ -46,7 +62,15 @@ export async function saveGalleryItem(formData) {
     : supabase.from("gallery_items").insert(payload);
 
   const { error } = await query;
-  if (error) return { error: error.message };
+  if (error) {
+    if (uploaded?.fileId) await deleteFromImageKit(uploaded.fileId);
+    return { error: error.message };
+  }
+
+  if (uploaded?.fileId && oldImageId && oldImageId !== uploaded.fileId) {
+    await deleteFromImageKit(oldImageId);
+  }
+
   revalidatePath("/admin/galeri");
   revalidatePath("/galeri");
   return { ok: true };
@@ -57,11 +81,22 @@ export async function deleteGalleryItem(id) {
   if (auth.error) return { error: auth.error };
 
   const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from("gallery_items")
+    .select("image_id")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await supabase
     .from("gallery_items")
-    .update({ deleted_at: new Date().toISOString() })
+    .update({ deleted_at: new Date().toISOString(), image_id: null })
     .eq("id", id);
   if (error) return { error: error.message };
+
+  if (existing?.image_id) {
+    await deleteFromImageKit(existing.image_id);
+  }
+
   revalidatePath("/admin/galeri");
   revalidatePath("/galeri");
   return { ok: true };

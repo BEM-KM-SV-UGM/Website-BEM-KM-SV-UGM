@@ -1,4 +1,4 @@
-import { getArticles } from "@/features/vokasipedia/services/article.service";
+import { getArticleSitemapEntries } from "@/features/vokasipedia/services/article.service";
 import { getCabinets } from "@/features/kesekretariatan/services/cabinet.service";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -17,7 +17,7 @@ const STATIC_ROUTES = [
 
 export default async function sitemap() {
   const [articles, cabinets] = await Promise.all([
-    getArticles().catch(() => []),
+    getArticleSitemapEntries().catch(() => []),
     getCabinets().catch(() => []),
   ]);
 

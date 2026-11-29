@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import Chip from "@/components/ui/Chip";
 import { ArrowRightUpIcon } from "@solar-icons/react/line-duotone/arrow-right-up";
 import styles from "./ArticleHero.module.css";
 
@@ -64,10 +63,6 @@ export default function ArticleHero({ articles = [] }) {
       <div className={styles.slides}>
         {articles.map((article, index) => {
           const isActive = index === active;
-          const chips =
-            article.divisions?.length > 0
-              ? article.divisions
-              : [article.ministry, article.division].filter(Boolean);
 
           return (
             <article
@@ -83,22 +78,14 @@ export default function ArticleHero({ articles = [] }) {
                 alt=""
                 fill
                 priority={index === 0}
-                sizes="100vw"
+                loading="eager"
+                quality={80}
+                sizes="(max-width: 768px) 100vw, 1440px"
                 className={styles.image}
               />
 
               <div className={`container ${styles.content}`}>
                 <div className={styles.text}>
-                  {chips.length > 0 && (
-                    <div className={styles.chips}>
-                      {chips.map((chip) => (
-                        <Chip key={chip} variant="warning">
-                          {chip}
-                        </Chip>
-                      ))}
-                    </div>
-                  )}
-
                   <h2 className={styles.title}>{formatTitleNoOrphan(article.title)}</h2>
                   <p className={styles.excerpt}>{article.excerpt}</p>
 

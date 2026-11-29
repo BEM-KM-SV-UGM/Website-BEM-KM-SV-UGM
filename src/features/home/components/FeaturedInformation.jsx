@@ -1,12 +1,11 @@
 import { ArrowRightUpIcon } from "@solar-icons/react/line-duotone/arrow-right-up";
 import Button from "@/components/ui/Button";
 import ArticleCard from "@/components/ui/ArticleCard";
-import { getArticles } from "@/features/vokasipedia/services/article.service";
+import { getLatestArticles } from "@/features/vokasipedia/services/article.service";
 import styles from "./FeaturedInformation.module.css";
 
-export default async function FeaturedInformation() {
-  const allArticles = await getArticles();
-  const latestArticles = allArticles.slice(0, 3);
+export default async function FeaturedInformation({ articles }) {
+  const latestArticles = (articles || (await getLatestArticles(4))).slice(0, 4);
 
   return (
     <section className={`container ${styles.section}`} aria-labelledby="vokasipedia-section-title">
@@ -36,20 +35,21 @@ export default async function FeaturedInformation() {
 
       <div className={styles.grid} data-reveal="stagger" style={{ "--reveal-delay": "150ms" }}>
         {latestArticles.map((article) => (
-          <ArticleCard
-            key={article.id}
-            image={article.thumbnail}
-            imageAlt={article.title}
-            chips={
-              article.divisions?.length > 0
-                ? article.divisions
-                : [article.ministry, article.division].filter(Boolean)
-            }
-            title={article.title}
-            excerpt={article.excerpt}
-            date={article.date}
-            href={`/vokasipedia/${article.slug}`}
-          />
+          <div key={article.id} style={{ height: "100%", minWidth: 0 }}>
+            <ArticleCard
+              image={article.thumbnail}
+              imageAlt={article.title}
+              chips={
+                article.divisions?.length > 0
+                  ? article.divisions
+                  : [article.ministry, article.division].filter(Boolean)
+              }
+              title={article.title}
+              excerpt={article.excerpt}
+              date={article.date}
+              href={`/vokasipedia/${article.slug}`}
+            />
+          </div>
         ))}
       </div>
 

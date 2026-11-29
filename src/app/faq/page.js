@@ -2,7 +2,7 @@ import FaqPageClient from "@/features/faq/components/FaqPageClient";
 import { getPublishedFaqs } from "@/features/faq/services/faq.service";
 import { getSiteSettings } from "@/lib/site-settings";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "FAQ",
