@@ -54,11 +54,24 @@ function SidebarCard({ article }) {
       <div className={styles.sidebarCardBody}>
         {chips.length > 0 && (
           <div className={styles.sidebarCardChips}>
-            {chips.map((chip) => (
-              <Chip key={chip} variant="warning">
-                {chip}
-              </Chip>
-            ))}
+            {chips.length === 1 ? (
+              <Chip variant="warning">{chips[0]}</Chip>
+            ) : (
+              <div className={styles.chipsMarquee}>
+                <div className={styles.chipsTrack}>
+                  {chips.map((chip, index) => (
+                    <Chip key={`a-${index}`} variant="warning">
+                      {chip}
+                    </Chip>
+                  ))}
+                  {chips.map((chip, index) => (
+                    <Chip key={`b-${index}`} variant="warning" aria-hidden="true">
+                      {chip}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
         <h3 className={styles.sidebarCardTitle}>{article.title}</h3>

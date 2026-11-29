@@ -1,5 +1,5 @@
 .wrap {
-  min-height: 70dvh;
+  min-height: 100dvh;
   background-color: var(--neutral-300);
   animation: skeletonEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }

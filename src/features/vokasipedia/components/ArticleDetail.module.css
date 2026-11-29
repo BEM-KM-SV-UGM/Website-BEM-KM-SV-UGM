@@ -354,12 +354,19 @@
   gap: var(--spacing-2);
   padding: 0 var(--spacing-5) var(--spacing-5);
   width: 100%;
+  min-width: 0;
 }
 
 .sidebarCardChips {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2);
+  align-items: center;
+  min-height: 33px;
+  min-width: 0;
+  width: 100%;
+}
+
+.sidebarCard:hover .chipsTrack {
+  animation-play-state: paused;
 }
 
 .sidebarCardTitle {
