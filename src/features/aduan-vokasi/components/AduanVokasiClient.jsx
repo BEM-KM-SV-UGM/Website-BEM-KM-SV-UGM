@@ -7,25 +7,19 @@ import styles from "./AduanVokasi.module.css";
 const TYPE_META = {
   survey: {
     code: "01",
-    label: "Survei Kepuasan",
-    chipVariant: "primary",
     defaultTitle: "Survei Kepuasan Mahasiswa",
     defaultDesc:
       "Survei berkala untuk mengukur kepuasan mahasiswa Sekolah Vokasi terhadap fasilitas kampus, kebijakan akademik, serta kinerja BEM KM SV UGM.",
     note: "Data responden dijamin kerahasiaannya dan digunakan untuk perbaikan layanan mahasiswa.",
     btnLabel: "Isi Form Survei",
-    btnVariant: "primary",
   },
   report: {
     code: "02",
-    label: "Laporan Ketidaknyamanan",
-    chipVariant: "warning",
     defaultTitle: "Aduan & Aspirasi Mahasiswa",
     defaultDesc:
       "Layanan penerimaan aspirasi, pengaduan fasilitas, kendala biaya kuliah/UKT, dan advokasi akademik mahasiswa Sekolah Vokasi UGM.",
     note: "Aduan akan ditindaklanjuti langsung oleh Kementerian Advokasi dan Kesejahteraan Mahasiswa.",
     btnLabel: "Kirim Aduan",
-    btnVariant: "outline",
   },
 };
 
@@ -97,7 +91,6 @@ export default function AduanVokasiClient({ links = [] }) {
                 style={{ scrollMarginTop: "96px" }}
               >
                 <div className={styles.cardHeader}>
-                  <Chip variant={card.chipVariant}>{card.label}</Chip>
                   <span className={styles.cardIndex} aria-hidden="true">
                     {card.code}
                   </span>
@@ -118,7 +111,7 @@ export default function AduanVokasiClient({ links = [] }) {
                       href={card.formUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      variant={card.btnVariant}
+                      variant="primary"
                       size="md"
                       className={styles.cardBtn}
                     >
@@ -129,7 +122,7 @@ export default function AduanVokasiClient({ links = [] }) {
                     </Button>
                   ) : (
                     <Button
-                      variant={card.btnVariant}
+                      variant="outline"
                       size="md"
                       disabled
                       className={styles.cardBtn}

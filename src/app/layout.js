@@ -58,10 +58,12 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: "/icons/favicon.png", type: "image/png" },
-      { url: "/icons/Logo.webp", type: "image/webp" },
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icons/icon-96.png", type: "image/png", sizes: "96x96" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icons/favicon.png", type: "image/png", sizes: "64x64" },
     ],
-    shortcut: "/icons/favicon.png",
+    shortcut: "/favicon.ico",
     apple: "/icons/apple-touch-icon.png",
   },
 };

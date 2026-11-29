@@ -117,7 +117,7 @@
 
 .visual {
   position: relative;
-  height: 500px;
+  height: 360px;
 }
 
 /* Penutup biru solid primary-500 dengan tepi atas berbentuk V landai.
@@ -136,39 +136,49 @@
   will-change: transform;
 }
 
-/* Titik indikator scroll, tepat di lembah V penutup. */
+/* Indikator scroll: lingkaran putih + panah biru, turun mengikuti scroll hingga titik maksimal di lembah V. */
 .scrollCue {
+  --cue-travel: 120px;
   position: absolute;
   left: 50%;
-  top: calc(76% - 28px);
-  margin-left: -28px;
+  bottom: 20px;
+  z-index: 2;
+  margin-left: -24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-full);
-  background-color: var(--primary-400);
-  color: var(--neutral-100);
-  animation: bounce 2s ease-in-out infinite;
+  background-color: var(--neutral-100);
+  border: var(--stroke-0) solid var(--primary-100);
+  color: var(--primary-400);
+  box-shadow: var(--shadow-e2);
+  transform: translate3d(0, calc((1 - var(--parallax)) * var(--cue-travel) * -1), 0);
+  will-change: transform;
 }
 
-@keyframes bounce {
+.scrollCueIcon {
+  animation: cueFloat 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes cueFloat {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(-1px);
   }
   50% {
-    transform: translateY(6px);
+    transform: translateY(3px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .closing {
+  .closing,
+  .scrollCue {
     transform: none;
   }
 
-  .scrollCue {
+  .scrollCueIcon {
     animation: none;
   }
 }
@@ -184,8 +194,8 @@
 
 @media (max-width: 768px) {
   .inner {
-    padding-top: calc(var(--spacing-10) + var(--spacing-7)); /* 88px */
-    padding-bottom: var(--spacing-5);
+    padding-top: 96px;
+    padding-bottom: var(--spacing-4);
   }
 
   .brand {
@@ -224,25 +234,26 @@
   }
 
   .visual {
-    height: 240px;
+    height: 180px;
   }
 
   .closing {
-    --closing-shift: 36px;
+    --closing-shift: 32px;
   }
 
   .scrollCue {
-    width: 44px;
-    height: 44px;
-    margin-left: -22px;
-    top: calc(76% - 22px);
+    --cue-travel: 56px;
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
+    bottom: 14px;
   }
 }
 
 @media (max-width: 480px) {
   .inner {
-    padding-top: calc(var(--spacing-10) + var(--spacing-5)); /* 76px */
-    padding-bottom: var(--spacing-4);
+    padding-top: 96px;
+    padding-bottom: var(--spacing-3);
   }
 
   .brand {
@@ -293,11 +304,16 @@
   }
 
   .visual {
-    height: 180px;
+    height: 144px;
   }
 
   .closing {
     --closing-shift: 24px;
+  }
+
+  .scrollCue {
+    --cue-travel: 44px;
+    bottom: 12px;
   }
 }
 
@@ -449,7 +465,7 @@
 }
 
 .closing {
-  animation: closingIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+  animation: closingIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 /* --- Keyframes --- */
@@ -482,7 +498,7 @@
 
 @keyframes closingIn {
   from {
-    translate: 0 60px;
+    translate: 0 14px;
   }
   to {
     translate: 0 0;
@@ -585,12 +601,15 @@
 
 .columns {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc((var(--closing-shift) + 32px) * -1);
   display: flex;
   overflow: hidden;
   /* Bagian atas memudar halus agar kolom tepi tidak terpotong lurus. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%);
   /* Sedikit naik saat di-scroll untuk kedalaman parallax. */
   translate: 0 calc(var(--parallax) * -24px);
 }
@@ -598,8 +617,8 @@
 .column {
   position: relative;
   flex: 1 1 0;
-  animation: columnRise 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(0.3s + var(--d, 0) * 70ms); /* dari tengah ke tepi */
+  animation: columnRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--d, 0) * 18ms);
 }
 
 /* Lapisan gradasi diperpanjang 48px ke bawah agar gelombang
@@ -658,8 +677,8 @@
 
 @keyframes columnRise {
   from {
-    opacity: 0;
-    translate: 0 70%;
+    opacity: 0.65;
+    translate: 0 20px;
   }
   to {
     opacity: 1;

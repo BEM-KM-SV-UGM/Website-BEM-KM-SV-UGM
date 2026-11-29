@@ -90,6 +90,57 @@
   flex-wrap: wrap;
 }
 
+.chipsMobile {
+  display: none;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.chipsMarquee {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+}
+
+.chipsTrack {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: max-content;
+  padding-right: var(--spacing-2);
+  animation: detailChipMarquee 16s linear infinite;
+  will-change: transform;
+}
+
+.chipsMobile:hover .chipsTrack,
+.chipsMobile:active .chipsTrack {
+  animation-play-state: paused;
+}
+
+@keyframes detailChipMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chipsMarquee {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .chipsTrack {
+    animation: none;
+  }
+}
+
 /* Judul — H-3: 46px/69px Bold, Neutral-1000 */
 .title {
   align-self: stretch;
@@ -318,7 +369,18 @@
   }
 
   .mainContent {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
     gap: var(--spacing-4);
+  }
+
+  .chipsDesktop {
+    display: none;
+  }
+
+  .chipsMobile {
+    display: flex;
   }
 
   .backBtn {
@@ -463,8 +525,9 @@
 /* Section Pihak yang Terlibat — tipografi bersih menyatu dengan halaman tanpa box/background */
 .involvedSection {
   width: 100%;
-  padding-bottom: var(--spacing-4);
-  border-bottom: var(--stroke-0) solid var(--neutral-500);
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-6);
+  border-top: var(--stroke-0) solid var(--neutral-500);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-2);
@@ -484,6 +547,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-2) var(--spacing-5);
@@ -493,6 +557,7 @@
   display: inline-flex;
   align-items: baseline;
   flex-wrap: wrap;
+  max-width: 100%;
   gap: 6px;
   font-size: var(--text-b3);
   line-height: var(--lh-b3);

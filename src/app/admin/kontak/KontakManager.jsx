@@ -1,11 +1,89 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { DangerTriangleIcon } from "@solar-icons/react/line-duotone/danger-triangle";
 import { CheckCircleIcon } from "@solar-icons/react/line-duotone/check-circle";
+import { PaperclipIcon } from "@solar-icons/react/line-duotone/paperclip";
 import { BEM_DIVISIONS } from "@/lib/bemDivisions";
 import { saveSiteSettings } from "./actions";
 import styles from "../faq/faq.module.css";
+
+function mergeDivisionOptions(current) {
+  return BEM_DIVISIONS.includes(current)
+    ? BEM_DIVISIONS
+    : [current, ...BEM_DIVISIONS].filter(Boolean);
+}
+
+function AvatarFileField({ name, label, currentUrl, alt }) {
+  const inputRef = useRef(null);
+  const [fileName, setFileName] = useState("");
+  const [previewUrl, setPreviewUrl] = useState(currentUrl || "");
+
+  const handleChange = (e) => {
+    const file = e.target.files?.[0];
+    setFileName(file?.name || "");
+    if (file) {
+      const objectUrl = URL.createObjectURL(file);
+      setPreviewUrl(objectUrl);
+    }
+  };
+
+  return (
+    <div className={styles.fileWrap}>
+      <span className={styles.label}>
+        <span>
+          {label}
+          <span className={styles.labelHint}>(opsional · maks 256×256 WebP)</span>
+        </span>
+      </span>
+
+      {previewUrl && (
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={previewUrl}
+            alt={alt}
+            width={40}
+            height={40}
+            style={{
+              borderRadius: "999px",
+              objectFit: "cover",
+              border: "1px solid var(--neutral-500)",
+              flexShrink: 0,
+            }}
+          />
+          <span style={{ fontSize: "var(--text-b4)", color: "var(--neutral-800)" }}>
+            {fileName ? `Dipilih: ${fileName}` : "Foto profil saat ini aktif"}
+          </span>
+        </div>
+      )}
+
+      <input
+        ref={inputRef}
+        className={styles.fileInput}
+        type="file"
+        name={name}
+        accept="image/jpeg,image/png,image/webp"
+        onChange={handleChange}
+      />
+
+      <button
+        type="button"
+        className={styles.fileBtn}
+        onClick={() => inputRef.current?.click()}
+      >
+        <PaperclipIcon size={16} aria-hidden="true" />
+        <span>
+          {fileName
+            ? fileName
+            : previewUrl
+              ? "Ganti Foto Profil"
+              : "Pilih Foto Profil (JPG / PNG / WebP)"}
+        </span>
+      </button>
+    </div>
+  );
+}
 
 export default function KontakManager({ initialSettings, loadError }) {
   const [notice, setNotice] = useState(
@@ -13,9 +91,8 @@ export default function KontakManager({ initialSettings, loadError }) {
   );
   const [isPending, startTransition] = useTransition();
 
-  const divisionList = BEM_DIVISIONS.includes(initialSettings.contact_division)
-    ? BEM_DIVISIONS
-    : [initialSettings.contact_division, ...BEM_DIVISIONS].filter(Boolean);
+  const aduanDivisions = mergeDivisionOptions(initialSettings.contact_division);
+  const medpartDivisions = mergeDivisionOptions(initialSettings.medpart_division);
 
   const handleSave = (formData) => {
     setNotice(null);
@@ -35,7 +112,7 @@ export default function KontakManager({ initialSettings, loadError }) {
         <div>
           <h1 className={styles.title}>Kontak &amp; Media Sosial</h1>
           <p className={styles.sub}>
-            Kelola narahubung WhatsApp, email resmi, dan tautan media sosial yang tampil di website.
+            Kelola narahubung WhatsApp (Aduan &amp; Media Partner), email resmi, dan tautan media sosial website.
           </p>
         </div>
       </div>
@@ -55,48 +132,109 @@ export default function KontakManager({ initialSettings, loadError }) {
       )}
 
       <form action={handleSave}>
-        <div className={styles.card}>
-          <div className={styles.cardHead}>
-            <h2 className={styles.cardTitle}>Narahubung &amp; Media Partner</h2>
+        <div className={styles.grid2}>
+          <div className={styles.card}>
+            <div className={styles.cardHead}>
+              <h2 className={styles.cardTitle}>Narahubung Aduan</h2>
+            </div>
+            <div className={styles.formBody}>
+              <label className={styles.label}>
+                <span className={styles.required}>Nama Narahubung</span>
+                <input
+                  className={styles.input}
+                  name="contact_name"
+                  defaultValue={initialSettings.contact_name}
+                  placeholder="Contoh: Bitha"
+                  required
+                />
+              </label>
+
+              <label className={styles.label}>
+                <span className={styles.required}>Staf Biro / Kementerian</span>
+                <select
+                  className={styles.input}
+                  name="contact_division"
+                  defaultValue={initialSettings.contact_division}
+                  required
+                >
+                  {aduanDivisions.map((div) => (
+                    <option key={div} value={div}>
+                      {div}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className={styles.label}>
+                <span className={styles.required}>Nomor / Link WhatsApp</span>
+                <input
+                  className={styles.input}
+                  name="whatsapp_url"
+                  defaultValue={initialSettings.whatsapp_url}
+                  placeholder="081234567890 atau https://wa.me/6281234567890"
+                  required
+                />
+              </label>
+
+              <AvatarFileField
+                name="contact_avatar"
+                label="Foto Profil"
+                currentUrl={initialSettings.contact_avatar_url}
+                alt="Foto Narahubung Aduan"
+              />
+            </div>
           </div>
-          <div className={styles.formBody}>
-            <label className={styles.label}>
-              <span className={styles.required}>Nama Narahubung</span>
-              <input
-                className={styles.input}
-                name="contact_name"
-                defaultValue={initialSettings.contact_name}
-                placeholder="Contoh: Bitha"
-                required
-              />
-            </label>
 
-            <label className={styles.label}>
-              <span className={styles.required}>Staf Biro / Kementerian</span>
-              <select
-                className={styles.input}
-                name="contact_division"
-                defaultValue={initialSettings.contact_division}
-                required
-              >
-                {divisionList.map((div) => (
-                  <option key={div} value={div}>
-                    {div}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <div className={styles.card}>
+            <div className={styles.cardHead}>
+              <h2 className={styles.cardTitle}>Narahubung Medpart</h2>
+            </div>
+            <div className={styles.formBody}>
+              <label className={styles.label}>
+                <span className={styles.required}>Nama Narahubung</span>
+                <input
+                  className={styles.input}
+                  name="medpart_name"
+                  defaultValue={initialSettings.medpart_name}
+                  placeholder="Contoh: Nadia"
+                  required
+                />
+              </label>
 
-            <label className={styles.label}>
-              <span className={styles.required}>Nomor WhatsApp / Link WhatsApp</span>
-              <input
-                className={styles.input}
-                name="whatsapp_url"
-                defaultValue={initialSettings.whatsapp_url}
-                placeholder="081234567890 atau https://wa.me/6281234567890"
-                required
+              <label className={styles.label}>
+                <span className={styles.required}>Staf Biro / Kementerian</span>
+                <select
+                  className={styles.input}
+                  name="medpart_division"
+                  defaultValue={initialSettings.medpart_division}
+                  required
+                >
+                  {medpartDivisions.map((div) => (
+                    <option key={div} value={div}>
+                      {div}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className={styles.label}>
+                <span className={styles.required}>Nomor / Link WhatsApp</span>
+                <input
+                  className={styles.input}
+                  name="medpart_whatsapp_url"
+                  defaultValue={initialSettings.medpart_whatsapp_url}
+                  placeholder="081234567890 atau https://wa.me/6281234567890"
+                  required
+                />
+              </label>
+
+              <AvatarFileField
+                name="medpart_avatar"
+                label="Foto Profil"
+                currentUrl={initialSettings.medpart_avatar_url}
+                alt="Foto Narahubung Medpart"
               />
-            </label>
+            </div>
           </div>
         </div>
 

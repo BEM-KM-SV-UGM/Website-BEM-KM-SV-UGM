@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD } from "@/lib/auth";
+import { SUPERADMIN_EMAIL } from "@/lib/auth";
 
 export async function login(formData) {
   const identifier = String(formData.get("identifier") || "").trim();
@@ -17,11 +17,6 @@ export async function login(formData) {
 
   if (identifier.includes("@")) {
     resolvedEmail = identifier.toLowerCase();
-
-    // Superadmin hanya bisa masuk dengan email & password khusus
-    if (resolvedEmail === SUPERADMIN_EMAIL && password !== SUPERADMIN_PASSWORD) {
-      redirect("/admin/login?error=1");
-    }
   } else {
     // Login via username (case-insensitive; tidak berlaku untuk superadmin)
     const escaped = identifier.replace(/[%_\\]/g, "\\$&");

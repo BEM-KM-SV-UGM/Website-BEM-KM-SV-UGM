@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/server";
 import { BEM_DIVISIONS } from "@/lib/bemDivisions";
 import {
-  DEFAULT_USER_PASSWORD,
   SUPERADMIN_EMAIL,
   formatTitleCaseName,
+  generateTemporaryPassword,
   requireActionRole,
 } from "@/lib/auth";
 
@@ -73,6 +73,7 @@ export async function assignUser(formData) {
     (u) => (u.email || "").toLowerCase() === email
   );
 
+  const tempPassword = generateTemporaryPassword();
   let userId;
   if (existingAuthUser) {
     const { data: existingProf } = await adminSb
@@ -85,9 +86,9 @@ export async function assignUser(formData) {
       return { error: "Email tersebut sudah terdaftar sebagai pengguna admin." };
     }
 
-    // Auth user sudah ada namun belum memiliki profile: sinkronkan password default
+    // Auth user sudah ada namun belum memiliki profile: sinkronkan password sementara acak
     const { error: updErr } = await adminSb.auth.admin.updateUserById(existingAuthUser.id, {
-      password: DEFAULT_USER_PASSWORD,
+      password: tempPassword,
       email_confirm: true,
     });
     if (updErr) return { error: updErr.message };
@@ -95,7 +96,7 @@ export async function assignUser(formData) {
   } else {
     const { data: created, error: createErr } = await adminSb.auth.admin.createUser({
       email,
-      password: DEFAULT_USER_PASSWORD,
+      password: tempPassword,
       email_confirm: true,
     });
     if (createErr) return { error: createErr.message };
@@ -132,7 +133,11 @@ export async function assignUser(formData) {
   }
 
   revalidatePath("/admin/pengguna");
-  return { ok: true, message: `Berhasil menambahkan ${email} (${username}) dengan password default ${DEFAULT_USER_PASSWORD}.` };
+  return {
+    ok: true,
+    tempPassword,
+    message: `Berhasil menambahkan ${email} (${username}). Simpan & kirimkan password sementara berikut (hanya tampil sekali): ${tempPassword}`,
+  };
 }
 
 export async function updateUserRole(formData) {
@@ -194,12 +199,17 @@ export async function resetUserPassword(id) {
     return { error: "Password Superadmin tidak dapat direset." };
   }
 
+  const tempPassword = generateTemporaryPassword();
   const { error } = await adminSb.auth.admin.updateUserById(id, {
-    password: DEFAULT_USER_PASSWORD,
+    password: tempPassword,
   });
   if (error) return { error: error.message };
 
-  return { ok: true, message: `Password berhasil direset ke "${DEFAULT_USER_PASSWORD}".` };
+  return {
+    ok: true,
+    tempPassword,
+    message: `Password berhasil direset. Password sementara (hanya tampil sekali): ${tempPassword}`,
+  };
 }
 
 export async function deleteUser(id) {

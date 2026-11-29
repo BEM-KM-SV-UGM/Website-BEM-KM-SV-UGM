@@ -23,22 +23,40 @@ const ROLE_LABELS = {
   editor: "Editor",
 };
 
-const NAV_ITEMS = [
-  { href: "/admin", label: "Dashboard", Icon: Home2Icon, exact: true, roles: ["super_admin", "admin", "editor"] },
-  { href: "/admin/vokasipedia", label: "Vokasipedia", Icon: DocumentTextIcon, roles: ["super_admin", "admin", "editor"] },
-  { href: "/admin/aduan", label: "Aduan Vokasi", Icon: UserIdIcon, roles: ["super_admin", "admin"] },
-  { href: "/admin/kabinet", label: "Kabinet", Icon: LayersIcon, roles: ["super_admin", "admin"] },
-  { href: "/admin/galeri", label: "Galeri", Icon: GalleryIcon, roles: ["super_admin", "admin"] },
-  { href: "/admin/univokasi", label: "Uni Vokasi", Icon: UserIcon, roles: ["super_admin", "admin"] },
-  { href: "/admin/faq", label: "FAQ", Icon: ChatRoundQuestionMarkIcon, roles: ["super_admin", "admin"] },
-  { href: "/admin/kontak", label: "Kontak & Medsos", Icon: SettingsIcon, roles: ["super_admin", "admin"] },
+const NAV_GROUPS = [
   {
-    href: "/admin/pengguna",
-    labelByRole: { super_admin: "Kelola Pengguna", admin: "Daftar Editor" },
-    Icon: ShieldUserIcon,
-    roles: ["super_admin", "admin"],
+    id: "utama",
+    label: "Utama",
+    items: [
+      { href: "/admin", label: "Dashboard", Icon: Home2Icon, exact: true, roles: ["super_admin", "admin", "editor"] },
+    ],
   },
-  { href: "/admin/profil", label: "Profil Saya", Icon: UserCircleIcon, roles: ["super_admin", "admin", "editor"] },
+  {
+    id: "konten",
+    label: "Konten & Layanan",
+    items: [
+      { href: "/admin/vokasipedia", label: "Vokasipedia", Icon: DocumentTextIcon, roles: ["super_admin", "admin", "editor"] },
+      { href: "/admin/galeri", label: "Galeri", Icon: GalleryIcon, roles: ["super_admin", "admin"] },
+      { href: "/admin/kabinet", label: "Kabinet", Icon: LayersIcon, roles: ["super_admin", "admin"] },
+      { href: "/admin/univokasi", label: "Uni Vokasi", Icon: UserIcon, roles: ["super_admin", "admin"] },
+      { href: "/admin/aduan", label: "Aduan Vokasi", Icon: UserIdIcon, roles: ["super_admin", "admin"] },
+      { href: "/admin/faq", label: "FAQ", Icon: ChatRoundQuestionMarkIcon, roles: ["super_admin", "admin"] },
+    ],
+  },
+  {
+    id: "pengaturan",
+    label: "Pengaturan & Akun",
+    items: [
+      { href: "/admin/kontak", label: "Kontak & Medsos", Icon: SettingsIcon, roles: ["super_admin", "admin"] },
+      {
+        href: "/admin/pengguna",
+        labelByRole: { super_admin: "Kelola Pengguna", admin: "Daftar Editor" },
+        Icon: ShieldUserIcon,
+        roles: ["super_admin", "admin"],
+      },
+      { href: "/admin/profil", label: "Profil Saya", Icon: UserCircleIcon, roles: ["super_admin", "admin", "editor"] },
+    ],
+  },
 ];
 
 export default function AdminSidebar({ profile }) {
@@ -68,7 +86,10 @@ export default function AdminSidebar({ profile }) {
   if (pathname === "/admin/login") return null;
 
   const role = profile?.role || "editor";
-  const visibleNav = NAV_ITEMS.filter((item) => item.roles.includes(role));
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.roles.includes(role)),
+  })).filter((group) => group.items.length > 0);
 
   return (
     <>
@@ -107,23 +128,26 @@ export default function AdminSidebar({ profile }) {
         </div>
       </div>
 
-      <p className={styles.navSection}>Menu</p>
-
       <nav className={styles.nav} aria-label="Navigasi admin">
-        {visibleNav.map(({ href, label, labelByRole, Icon, exact }) => {
-          const active = exact ? pathname === href : pathname.startsWith(href);
-          const itemLabel = labelByRole?.[role] || label;
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`${styles.link} ${active ? styles.active : ""}`}
-            >
-              <Icon size={18} className={styles.icon} aria-hidden="true" />
-              <span>{itemLabel}</span>
-            </Link>
-          );
-        })}
+        {visibleGroups.map((group) => (
+          <div key={group.id} className={styles.navGroup}>
+            <p className={styles.navSection}>{group.label}</p>
+            {group.items.map(({ href, label, labelByRole, Icon, exact }) => {
+              const active = exact ? pathname === href : pathname.startsWith(href);
+              const itemLabel = labelByRole?.[role] || label;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`${styles.link} ${active ? styles.active : ""}`}
+                >
+                  <Icon size={18} className={styles.icon} aria-hidden="true" />
+                  <span>{itemLabel}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className={styles.sidebarFooter}>

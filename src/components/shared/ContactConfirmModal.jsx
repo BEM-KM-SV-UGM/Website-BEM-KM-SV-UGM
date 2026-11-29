@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import Image from "next/image";
 import { ArrowRightUpIcon } from "@solar-icons/react/line-duotone/arrow-right-up";
-import Button from "@/components/ui/Button";
-import Chip from "@/components/ui/Chip";
 import styles from "./ContactConfirmModal.module.css";
 
 function getInitials(name) {
@@ -19,6 +18,7 @@ function getInitials(name) {
 export default function ContactConfirmModal({
   open,
   onClose,
+  contacts,
   contactName,
   contactDivision,
   whatsappUrl,
@@ -42,8 +42,16 @@ export default function ContactConfirmModal({
 
   if (!open) return null;
 
-  const displayName = contactName || "Narahubung BEM KM SV";
-  const displayDivision = contactDivision || "BEM KM SV UGM";
+  const aduanContact = contacts?.aduan || {
+    key: "aduan",
+    badge: "Aduan & Aspirasi",
+    name: contactName || "Narahubung BEM KM SV",
+    division: contactDivision || "BEM KM SV UGM",
+    whatsappUrl: whatsappUrl || "#",
+  };
+
+  const medpartContact = contacts?.medpart || null;
+  const contactList = medpartContact ? [aduanContact, medpartContact] : [aduanContact];
 
   return (
     <div
@@ -55,13 +63,20 @@ export default function ContactConfirmModal({
       aria-describedby="contact-dialog-desc"
     >
       <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
-        <div className={styles.topRow}>
-          <Chip variant="primary">Narahubung Resmi</Chip>
+        <div className={styles.header}>
+          <div>
+            <h2 id="contact-dialog-title" className={styles.title}>
+              Narahubung WhatsApp
+            </h2>
+            <p id="contact-dialog-desc" className={styles.desc}>
+              Pilih kontak resmi BEM KM SV UGM sesuai keperluan Anda
+            </p>
+          </div>
           <button
             type="button"
             className={styles.closeBtn}
             onClick={onClose}
-            aria-label="Tutup dialog konfirmasi"
+            aria-label="Tutup dialog"
           >
             <svg
               width="18"
@@ -69,7 +84,7 @@ export default function ContactConfirmModal({
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.2"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -80,49 +95,40 @@ export default function ContactConfirmModal({
           </button>
         </div>
 
-        <h2 id="contact-dialog-title" className={styles.title}>
-          Lanjutkan ke WhatsApp?
-        </h2>
-        <p id="contact-dialog-desc" className={styles.desc}>
-          Anda akan diarahkan ke chat WhatsApp narahubung resmi BEM KM SV UGM untuk
-          keperluan informasi, kerja sama, maupun media partner.
-        </p>
-
-        <div className={styles.contactCard}>
-          <div className={styles.avatar} aria-hidden="true">
-            {getInitials(displayName)}
-          </div>
-          <div className={styles.contactInfo}>
-            <span className={styles.contactLabel}>Narahubung</span>
-            <strong className={styles.contactName}>{displayName}</strong>
-            <span className={styles.contactDivision}>{displayDivision}</span>
-          </div>
-        </div>
-
-        <div className={styles.actions}>
-          <Button
-            type="button"
-            variant="outline"
-            size="md"
-            onClick={onClose}
-            className={styles.actionBtn}
-          >
-            Batal
-          </Button>
-          <Button
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="primary"
-            size="md"
-            onClick={onClose}
-            className={`${styles.actionBtn} ${styles.confirmBtn}`}
-          >
-            <span className={styles.confirmInner}>
-              <span>Lanjut ke WhatsApp</span>
-              <ArrowRightUpIcon size={18} aria-hidden="true" />
-            </span>
-          </Button>
+        <div className={styles.contactList}>
+          {contactList.map((item) => (
+            <a
+              key={item.key}
+              href={item.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.contactCard}
+              onClick={onClose}
+            >
+              <div className={styles.avatar} aria-hidden={!item.avatarUrl}>
+                {item.avatarUrl ? (
+                  <Image
+                    src={item.avatarUrl}
+                    alt={`Foto ${item.name}`}
+                    fill
+                    sizes="40px"
+                    loading="eager"
+                    className={styles.avatarImg}
+                  />
+                ) : (
+                  getInitials(item.name)
+                )}
+              </div>
+              <div className={styles.contactInfo}>
+                <div className={styles.contactTop}>
+                  <strong className={styles.contactName}>{item.name}</strong>
+                  <span className={styles.contactTag}>{item.badge}</span>
+                </div>
+                <span className={styles.contactDivision}>{item.division}</span>
+              </div>
+              <ArrowRightUpIcon size={18} className={styles.chatArrow} aria-hidden="true" />
+            </a>
+          ))}
         </div>
       </div>
     </div>

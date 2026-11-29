@@ -12,11 +12,14 @@ import { siteConfig } from "@/config/site";
 import styles from "./Navbar.module.css";
 import { ChatSquareCallIcon } from "@solar-icons/react/bold-duotone/chat-square-call";
 
-function isActive(pathname, href) {
-  if (href === "/") {
+function isActive(pathname, item) {
+  if (item.href === "/") {
     return pathname === "/";
   }
-  return pathname.startsWith(href);
+  if (item.children?.some((sub) => pathname === sub.href || pathname.startsWith(`${sub.href}/`))) {
+    return true;
+  }
+  return pathname.startsWith(item.href);
 }
 
 export default function Navbar({ siteSettings }) {
@@ -48,7 +51,7 @@ export default function Navbar({ siteSettings }) {
 
         <nav className={styles.nav} aria-label="Navigasi utama">
           {navigation.map((item) => {
-            const active = isActive(pathname, item.href);
+            const active = isActive(pathname, item);
 
             if (item.children?.length) {
               return (
@@ -128,6 +131,7 @@ export default function Navbar({ siteSettings }) {
       <ContactConfirmModal
         open={contactModalOpen}
         onClose={() => setContactModalOpen(false)}
+        contacts={siteSettings?.contacts}
         contactName={contactName}
         contactDivision={contactDivision}
         whatsappUrl={whatsappUrl}

@@ -1,7 +1,7 @@
 import GalleryClient from "@/features/galeri/components/GalleryClient";
 import { getGallery } from "@/features/galeri/services/gallery.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "Galeri",
