@@ -12,7 +12,7 @@ import { RichArticleBlocks } from "@/lib/articleContent";
 import ArticleShareModal from "./ArticleShareModal";
 import styles from "./ArticleDetail.module.css";
 
-function InstagramIcon() {
+function ShareIcon() {
   return (
     <svg
       width="16"
@@ -25,9 +25,11 @@ function InstagramIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
     </svg>
   );
 }
@@ -106,6 +108,7 @@ export default function ArticleDetail({ article }) {
   );
 
   const openLightbox = (idx) => {
+    if (typeof window !== "undefined" && window.innerWidth <= 1024) return;
     setZoomed(false);
     setLightboxIndex(idx);
   };
@@ -211,8 +214,8 @@ export default function ArticleDetail({ article }) {
               className={`${styles.shareBtn} ${styles.shareBtnDesktop}`}
               onClick={() => setShareOpen(true)}
             >
-              <InstagramIcon />
-              <span>Bagikan ke IG Story</span>
+              <ShareIcon />
+              <span>Bagikan Artikel</span>
             </button>
           </div>
 
@@ -276,8 +279,8 @@ export default function ArticleDetail({ article }) {
               className={`${styles.shareBtn} ${styles.shareBtnMobile}`}
               onClick={() => setShareOpen(true)}
             >
-              <InstagramIcon />
-              <span>Bagikan ke IG Story</span>
+              <ShareIcon />
+              <span>Bagikan Artikel</span>
             </button>
           </div>
 

@@ -114,11 +114,6 @@
   will-change: transform;
 }
 
-.chipsMobile:hover .chipsTrack,
-.chipsMobile:active .chipsTrack {
-  animation-play-state: paused;
-}
-
 @keyframes detailChipMarquee {
   from {
     transform: translateX(0);
@@ -365,10 +360,6 @@
   width: 100%;
 }
 
-.sidebarCard:hover .chipsTrack {
-  animation-play-state: paused;
-}
-
 .sidebarCardTitle {
   color: var(--neutral-1000);
   font-size: var(--text-b2);
@@ -415,6 +406,15 @@
 /* ── Responsif ── */
 
 @media (max-width: 1024px) {
+  .docTrigger {
+    pointer-events: none;
+    cursor: default;
+  }
+
+  .docExpandBadge {
+    display: none;
+  }
+
   .sidebar {
     width: 320px;
   }
