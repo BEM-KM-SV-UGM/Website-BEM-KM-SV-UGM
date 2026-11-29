@@ -8,7 +8,7 @@ export default function PublicShell({ navbar, footer, children }) {
   return (
     <>
       {navbar}
-      <main>{children}</main>
+      <main className="publicMain">{children}</main>
       {footer}
     </>
   );

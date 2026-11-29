@@ -66,14 +66,27 @@ export default function ArticleCard({
 
       {/* Konten Card */}
       <div className={styles.body}>
-        {/* Chips Keterangan Biro / Kementerian */}
+        {/* Chips Keterangan Biro / Kementerian (single-line marquee jika > 1 agar judul card sejajar) */}
         {chipList.length > 0 && (
           <div className={styles.chipsRow}>
-            {chipList.map((chip, index) => (
-              <Chip key={index} variant="warning">
-                {chip}
-              </Chip>
-            ))}
+            {chipList.length === 1 ? (
+              <Chip variant="warning">{chipList[0]}</Chip>
+            ) : (
+              <div className={styles.chipsMarquee}>
+                <div className={styles.chipsTrack}>
+                  {chipList.map((chip, index) => (
+                    <Chip key={`a-${index}`} variant="warning">
+                      {chip}
+                    </Chip>
+                  ))}
+                  {chipList.map((chip, index) => (
+                    <Chip key={`b-${index}`} variant="warning" aria-hidden="true">
+                      {chip}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

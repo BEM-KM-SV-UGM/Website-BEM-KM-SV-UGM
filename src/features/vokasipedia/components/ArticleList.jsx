@@ -24,15 +24,22 @@ export default function ArticleList({ initialArticles, divisions }) {
     const query = debouncedQuery.trim().toLowerCase();
 
     return initialArticles.filter((article) => {
+      const articleDivisions =
+        article.divisions?.length > 0
+          ? article.divisions
+          : [article.ministry, article.division].filter(Boolean);
+
       const matchDivision =
         selectedDivisions.length === 0 ||
-        selectedDivisions.includes(article.division);
+        articleDivisions.some((div) => selectedDivisions.includes(div));
 
       const searchable = [
         article.title,
         article.excerpt,
-        article.ministry,
-        article.division,
+        article.author,
+        ...(article.involvedPeople || []).flatMap((p) => [p.name, p.division]),
+        ...articleDivisions,
+        ...(article.content || []),
       ]
         .filter(Boolean)
         .join(" ")
@@ -128,7 +135,11 @@ export default function ArticleList({ initialArticles, divisions }) {
                 key={article.id}
                 image={article.thumbnail}
                 imageAlt={`Dokumentasi: ${article.title}`}
-                chips={[article.ministry, article.division].filter(Boolean)}
+                chips={
+                  article.divisions?.length > 0
+                    ? article.divisions
+                    : [article.ministry, article.division].filter(Boolean)
+                }
                 title={article.title}
                 excerpt={article.excerpt}
                 date={article.date}

@@ -78,10 +78,53 @@
 
 .chipsRow {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  min-height: 33px;
+  margin-bottom: var(--spacing-1);
+  min-width: 0;
+}
+
+.chipsMarquee {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+}
+
+.chipsTrack {
+  display: flex;
   align-items: center;
   gap: var(--spacing-2);
-  margin-bottom: var(--spacing-1);
+  width: max-content;
+  padding-right: var(--spacing-2);
+  animation: chipMarquee 16s linear infinite;
+  will-change: transform;
+}
+
+.card:hover .chipsTrack {
+  animation-play-state: paused;
+}
+
+@keyframes chipMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chipsMarquee {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .chipsTrack {
+    animation: none;
+  }
 }
 
 .title {

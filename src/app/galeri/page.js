@@ -4,7 +4,7 @@ import { getGallery } from "@/features/galeri/services/gallery.service";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Galeri | BEM KM SV UGM",
+  title: "Galeri",
   description: "Dokumentasi foto kegiatan dan acara BEM KM SV UGM.",
 };
 

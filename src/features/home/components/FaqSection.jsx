@@ -8,11 +8,13 @@ import { homeContent } from "../data/home";
 import styles from "./FaqSection.module.css";
 
 export default function FaqSection({ items = [] }) {
-  const [openId, setOpenId] = useState(null);
+  const [openIds, setOpenIds] = useState([]);
   const { title, subtitle, ctaLabel, ctaHref } = homeContent.faq;
 
   const toggleItem = (id) => {
-    setOpenId((prev) => (prev === id ? null : id));
+    setOpenIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
   };
 
   return (
@@ -27,7 +29,7 @@ export default function FaqSection({ items = [] }) {
 
         <div className={styles.grid} data-reveal="stagger" style={{ "--reveal-delay": "120ms" }}>
           {items.map((item) => {
-            const isOpen = openId === item.id;
+            const isOpen = openIds.includes(item.id);
             return (
               <div
                 key={item.id}
@@ -42,11 +44,12 @@ export default function FaqSection({ items = [] }) {
                 >
                   <span className={styles.accentBar} aria-hidden="true" />
                   <span className={styles.question}>{item.question}</span>
-                  <AltArrowDownIcon
-                    size={20}
-                    className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}
-                    aria-hidden="true"
-                  />
+                  <span className={styles.chevronWrap} aria-hidden="true">
+                    <AltArrowDownIcon
+                      size={18}
+                      className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}
+                    />
+                  </span>
                 </button>
 
                 {isOpen && (

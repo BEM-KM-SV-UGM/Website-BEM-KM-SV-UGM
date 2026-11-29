@@ -32,7 +32,7 @@
 .sub {
   margin: 0;
   font-size: var(--text-b3);
-  color: var(--neutral-800);
+  color: var(--neutral-900);
 }
 
 /* ── Error / success banners ─────────────── */
@@ -129,13 +129,13 @@
   gap: var(--spacing-2);
   font-size: var(--text-b3);
   font-weight: 600;
-  color: var(--neutral-900);
+  color: var(--neutral-1000);
 }
 
 .labelHint {
   font-size: var(--text-b4);
   font-weight: 400;
-  color: var(--neutral-800);
+  color: var(--neutral-900);
   margin-left: var(--spacing-1);
 }
 
@@ -164,7 +164,7 @@
 
 .input::placeholder,
 .textarea::placeholder {
-  color: var(--neutral-700);
+  color: var(--neutral-800);
   font-weight: 400;
 }
 
@@ -206,12 +206,12 @@
   align-items: center;
   gap: var(--spacing-2);
   padding: 9px var(--spacing-4);
-  border: 1px dashed var(--neutral-700);
+  border: 1px dashed var(--neutral-600);
   border-radius: var(--radius-2);
   font-size: var(--text-b3);
-  font-weight: 500;
-  color: var(--neutral-900);
-  background: var(--neutral-300);
+  font-weight: 600;
+  color: var(--neutral-1000);
+  background: var(--neutral-200);
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
   width: 100%;
@@ -230,7 +230,7 @@
   align-items: center;
   gap: 5px;
   font-size: var(--text-b4);
-  color: var(--neutral-800);
+  color: var(--neutral-900);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -250,7 +250,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--neutral-800);
+  color: var(--neutral-1000);
   margin: 0;
 }
 
@@ -271,8 +271,8 @@
   align-items: center;
   gap: var(--spacing-2);
   font-size: var(--text-b3);
-  font-weight: 500;
-  color: var(--neutral-900);
+  font-weight: 600;
+  color: var(--neutral-1000);
   cursor: pointer;
   user-select: none;
 }
@@ -318,7 +318,7 @@
   gap: var(--spacing-2);
   padding: 10px var(--spacing-5);
   background: var(--neutral-100);
-  color: var(--neutral-900);
+  color: var(--neutral-1000);
   border: 1px solid var(--neutral-600);
   border-radius: var(--radius-2);
   font-size: var(--text-b3);
@@ -368,11 +368,11 @@
   gap: var(--spacing-3);
   padding: var(--spacing-9) var(--spacing-6);
   text-align: center;
-  color: var(--neutral-800);
+  color: var(--neutral-900);
   font-size: var(--text-b3);
 }
 
-.emptyIcon { font-size: 36px; opacity: 0.45; }
+.emptyIcon { font-size: 36px; opacity: 0.55; }
 
 /* ── Table ───────────────────────────────── */
 .tableWrap { overflow-x: auto; }
@@ -386,8 +386,8 @@
 .table th {
   text-align: left;
   padding: var(--spacing-3) var(--spacing-5);
-  color: var(--neutral-800);
-  font-weight: 600;
+  color: var(--neutral-1000);
+  font-weight: 700;
   font-size: var(--text-b4);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -399,7 +399,7 @@
 .table td {
   padding: var(--spacing-3) var(--spacing-5);
   border-bottom: 1px solid var(--neutral-500);
-  color: var(--neutral-900);
+  color: var(--neutral-1000);
   vertical-align: middle;
 }
 
@@ -414,7 +414,7 @@
 }
 
 .aText {
-  color: var(--neutral-800);
+  color: var(--neutral-900);
   font-size: var(--text-b4);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -438,8 +438,8 @@
   transition: opacity 0.15s;
 }
 
-.badgePub { background: var(--green-10); color: var(--green-200); }
-.badgeDraft { background: var(--neutral-400); color: var(--neutral-800); }
+.badgePub { background: var(--green-10); color: #148a4a; }
+.badgeDraft { background: var(--neutral-400); color: var(--neutral-1000); }
 .badgePub:disabled, .badgeDraft:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ── Action cell ─────────────────────────── */
@@ -464,8 +464,8 @@
 .linkBtn { color: var(--primary-400); }
 .linkBtn:hover { text-decoration: underline; }
 
-.deleteBtn { color: var(--red-100); }
-.deleteBtn:hover { color: var(--red-200); }
+.deleteBtn { color: var(--red-200); }
+.deleteBtn:hover { opacity: 0.85; text-decoration: underline; }
 
 .linkBtn:disabled, .deleteBtn:disabled { opacity: 0.4; cursor: not-allowed; }
 

@@ -45,26 +45,41 @@
   min-width: 0;
 }
 
-/* Tombol Kembali — Figma: Primary-400 bg, radius 8px, padding 12px, gap 8px */
+/* Tombol Kembali — link editorial rata kiri tanpa kotak berat, tap target >= 44px */
 .backBtn {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-2);       /* 8px */
-  padding: var(--spacing-3);   /* 12px */
-  border-radius: var(--radius-2); /* 8px */
-  border: 0 solid var(--primary-500);
-  background: var(--primary-400);
-  color: var(--neutral-100);
+  min-height: 44px;
+  gap: var(--spacing-2);
+  padding: 8px var(--spacing-3) 8px 0;
+  border-radius: var(--radius-2);
+  border: none;
+  background-color: transparent;
+  color: var(--neutral-900);
   font-size: var(--text-b3);
   font-weight: 600;
   line-height: var(--lh-b3);
   text-decoration: none;
-  transition: background-color 0.2s ease;
+  transition: color 0.18s ease;
 }
 
 .backBtn:hover {
-  background: var(--primary-500);
-  color: var(--neutral-100);
+  background-color: transparent;
+  color: var(--primary-400);
+}
+
+.backBtn:focus-visible {
+  outline: 2px solid var(--primary-400);
+  outline-offset: 2px;
+}
+
+.backBtnIcon {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.backBtn:hover .backBtnIcon {
+  transform: translateX(-2px);
 }
 
 /* Chips row */
@@ -72,7 +87,6 @@
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-2);       /* 8px */
-  flex: 1 0 0;
   flex-wrap: wrap;
 }
 
@@ -88,12 +102,13 @@
 
 /* Penulis — B-1: 18px/27px Medium, Neutral-800 */
 .author {
-  align-self: stretch;
+  flex: 1 1 240px;
+  min-width: 0;
   color: var(--neutral-800);
-  text-align: justify;
-  font-size: var(--text-b1);
+  text-align: left;
+  font-size: var(--text-b2);
   font-weight: 500;
-  line-height: var(--lh-b1);
+  line-height: var(--lh-b2);
   margin: 0;
 }
 
@@ -292,24 +307,67 @@
     text-align: left;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 768px) {
+  .heroWrapper {
+    height: clamp(190px, 48vw, 280px);
+  }
+
   .layout {
-    padding-block: var(--spacing-6);
-    gap: var(--spacing-8);
+    padding-block: var(--spacing-6) var(--spacing-8);
+    gap: var(--spacing-7);
+  }
+
+  .mainContent {
+    gap: var(--spacing-4);
+  }
+
+  .backBtn {
+    min-height: 44px;
+  }
+
+  .sidebar {
+    padding-top: var(--spacing-6);
+    border-top: var(--stroke-0) solid var(--neutral-500);
   }
 
   .title {
-    font-size: var(--text-h7);
-    line-height: var(--lh-h7);
+    font-size: var(--text-h5);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
   }
 
-  .author,
+  .author {
+    font-size: var(--text-b3);
+    line-height: var(--lh-b3);
+  }
+
+  .content {
+    flex: none;
+    font-size: var(--text-b2);
+    line-height: 1.75;
+    color: var(--neutral-1000);
+  }
+}
+
+@media (max-width: 480px) {
+  .layout {
+    padding-block: var(--spacing-5) var(--spacing-8);
+    gap: var(--spacing-7);
+  }
+
+  .title {
+    font-size: 24px;
+    line-height: 1.32;
+  }
+
+  .author {
+    font-size: var(--text-b3);
+    line-height: var(--lh-b3);
+  }
+
   .content {
     font-size: var(--text-b2);
-    line-height: var(--lh-b2);
-  }
-
-  .content {
+    line-height: 1.75;
     overflow-wrap: anywhere;
   }
 
@@ -319,5 +377,222 @@
 
   .sidebarCardImage {
     height: 180px;
+  }
+}
+
+/* Top bar: Kembali + Bagikan ke IG Story (sejajar di desktop) */
+.topActions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+/* Metadata bar: penulis/tanggal + tombol bagikan khusus mobile */
+.metaBar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  flex-wrap: wrap;
+  padding-bottom: var(--spacing-4);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+}
+
+.shareBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  gap: var(--spacing-2);
+  padding: 8px var(--spacing-4);
+  border-radius: var(--radius-3);
+  border: var(--stroke-0) solid var(--primary-200);
+  background-color: var(--primary-10);
+  color: var(--primary-500);
+  font-family: inherit;
+  font-size: var(--text-b4);
+  font-weight: 600;
+  line-height: var(--lh-b4);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.shareBtn:hover {
+  background-color: var(--primary-100);
+  border-color: var(--primary-400);
+  color: var(--primary-600);
+}
+
+.shareBtn:focus-visible {
+  outline: 2px solid var(--primary-400);
+  outline-offset: 2px;
+}
+
+.shareBtnMobile {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .shareBtnDesktop {
+    display: none;
+  }
+
+  .metaBar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-3);
+  }
+
+  .author {
+    flex: none;
+    width: 100%;
+  }
+
+  .shareBtnMobile {
+    display: inline-flex;
+    width: 100%;
+    min-height: 44px;
+    font-size: var(--text-b3);
+  }
+}
+
+/* Section Pihak yang Terlibat — tipografi bersih menyatu dengan halaman tanpa box/background */
+.involvedSection {
+  width: 100%;
+  padding-bottom: var(--spacing-4);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.involvedTitle {
+  margin: 0;
+  font-size: var(--text-b4);
+  line-height: var(--lh-b4);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--neutral-800);
+}
+
+.involvedList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-5);
+}
+
+.involvedItem {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--text-b3);
+  line-height: var(--lh-b3);
+}
+
+.involvedName {
+  font-weight: 600;
+  color: var(--neutral-1000);
+}
+
+.involvedSep {
+  color: var(--neutral-700);
+}
+
+.involvedDivision {
+  color: var(--neutral-800);
+}
+
+/* Dokumentasi Foto Eksternal (non-clickable, auto layout portrait & landscape) */
+.docSection {
+  width: 100%;
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-6);
+  border-top: var(--stroke-0) solid var(--neutral-500);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.docHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.docTitle {
+  margin: 0;
+  font-size: var(--text-h7);
+  line-height: var(--lh-h7);
+  font-weight: 700;
+  color: var(--neutral-1000);
+}
+
+.docCount {
+  font-size: var(--text-b4);
+  font-weight: 600;
+  color: var(--neutral-800);
+}
+
+.docGrid {
+  column-gap: var(--spacing-4);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.docGridSingle {
+  columns: 1;
+}
+
+.docGridTwo {
+  columns: 2;
+}
+
+.docGridThree {
+  columns: 3;
+}
+
+.docItem {
+  break-inside: avoid;
+  margin: 0 0 var(--spacing-4);
+  border-radius: var(--radius-3);
+  border: var(--stroke-0) solid var(--neutral-500);
+  background-color: var(--neutral-100);
+  box-shadow: var(--shadow-e1);
+  overflow: hidden;
+}
+
+.docImg {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+@media (max-width: 768px) {
+  .docGridThree {
+    columns: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .docGridTwo,
+  .docGridThree {
+    columns: 1;
+  }
+
+  .docItem {
+    margin-bottom: var(--spacing-3);
   }
 }
