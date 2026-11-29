@@ -109,10 +109,6 @@
   will-change: transform;
 }
 
-.card:hover .chipsTrack {
-  animation-play-state: paused;
-}
-
 @keyframes chipMarquee {
   from {
     transform: translateX(0);

@@ -102,10 +102,14 @@ create table if not exists gallery_items (
 
 create table if not exists aduan_links (
   id serial primary key,
-  type text not null unique check (type in ('survey', 'report')),
+  type text not null unique,
   title text not null,
   description text,
-  form_url text not null,
+  note text,
+  button_label text,
+  form_url text not null default '',
+  sort_order integer not null default 0,
+  active boolean not null default true,
   updated_at timestamptz default now()
 );
 

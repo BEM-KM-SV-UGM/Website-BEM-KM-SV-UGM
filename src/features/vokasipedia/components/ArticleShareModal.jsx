@@ -321,6 +321,10 @@ export default function ArticleShareModal({ open, onClose, article }) {
     }
   };
 
+  const shareText = article.excerpt
+    ? `${article.title}\n\n${article.excerpt}\n\nBaca artikel selengkapnya melalui VokasiPedia BEM KM SV UGM.`
+    : `${article.title}\n\nBaca artikel selengkapnya melalui VokasiPedia BEM KM SV UGM.`;
+
   const handleDownloadStory = async () => {
     setBusy(true);
     try {
@@ -329,7 +333,7 @@ export default function ArticleShareModal({ open, onClose, article }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `ig-story-${article.slug}.png`;
+      a.download = `vokasipedia-${article.slug}.png`;
       a.click();
       URL.revokeObjectURL(url);
     } finally {
@@ -342,11 +346,11 @@ export default function ArticleShareModal({ open, onClose, article }) {
     try {
       const blob = await generateStoryPngBlob({ article });
       if (blob && navigator.share) {
-        const file = new File([blob], `ig-story-${article.slug}.png`, { type: "image/png" });
+        const file = new File([blob], `vokasipedia-${article.slug}.png`, { type: "image/png" });
         if (navigator.canShare?.({ files: [file] })) {
           await navigator.share({
             title: article.title,
-            text: `${article.title} — Baca selengkapnya di website BEM SV UGM`,
+            text: shareText,
             url: articleUrl,
             files: [file],
           });
@@ -356,7 +360,7 @@ export default function ArticleShareModal({ open, onClose, article }) {
       if (navigator.share) {
         await navigator.share({
           title: article.title,
-          text: `${article.title} — Baca selengkapnya di website BEM SV UGM`,
+          text: shareText,
           url: articleUrl,
         });
       }
@@ -373,12 +377,12 @@ export default function ArticleShareModal({ open, onClose, article }) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="ig-share-title"
+      aria-labelledby="share-modal-title"
     >
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.head}>
-          <h2 id="ig-share-title" className={styles.headTitle}>
-            Bagikan ke Instagram Story
+          <h2 id="share-modal-title" className={styles.headTitle}>
+            Bagikan Artikel
           </h2>
           <button
             type="button"
@@ -442,9 +446,9 @@ export default function ArticleShareModal({ open, onClose, article }) {
                   </div>
                 </div>
 
-                {/* Ruang khusus stiker link IG tepat di bawah card (kosong di hasil PNG) */}
+                {/* Ruang khusus stiker tautan tepat di bawah card (kosong di hasil gambar) */}
                 <div className={styles.stickerZone} aria-hidden="true">
-                  <span className={styles.stickerGuide}>Area Stiker Link IG</span>
+                  <span className={styles.stickerGuide}>Area Stiker Tautan</span>
                 </div>
               </div>
 

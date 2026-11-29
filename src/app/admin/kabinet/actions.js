@@ -211,6 +211,33 @@ export async function saveCabinet(formData) {
   return { ok: true };
 }
 
+export async function setActiveCabinet(id) {
+  const auth = await requireActionRole(["super_admin", "admin"]);
+  if (auth.error) return { error: auth.error };
+
+  const targetId = Number(id);
+  const supabase = await createClient();
+  const now = new Date().toISOString();
+
+  const { error: resetError } = await supabase
+    .from("cabinets")
+    .update({ active: false, updated_at: now })
+    .neq("id", targetId)
+    .is("deleted_at", null);
+  if (resetError) return { error: resetError.message };
+
+  const { error } = await supabase
+    .from("cabinets")
+    .update({ active: true, published: true, updated_at: now })
+    .eq("id", targetId);
+  if (error) return { error: error.message };
+
+  revalidatePath("/admin/kabinet");
+  revalidatePath("/kesekretariatan");
+  revalidatePath("/admin");
+  return { ok: true };
+}
+
 export async function togglePublishCabinet(id, nextPublished) {
   const auth = await requireActionRole(["super_admin", "admin"]);
   if (auth.error) return { error: auth.error };
