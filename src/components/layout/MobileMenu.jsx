@@ -7,8 +7,9 @@ import { navigation } from "@/config/navigation";
 import styles from "./MobileMenu.module.css";
 
 function isActive(pathname, href) {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const path = pathname || "/";
+  if (href === "/") return path === "/" || path === "/index";
+  return path === href || path.startsWith(`${href}/`);
 }
 
 export default function MobileMenu({ onOpenContact }) {
