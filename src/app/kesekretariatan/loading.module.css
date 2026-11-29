@@ -1,0 +1,183 @@
+.wrap {
+  min-height: 100dvh;
+  background-color: var(--neutral-300);
+  padding-bottom: var(--spacing-10);
+  animation: skeletonEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes skeletonEnter {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.shimmer,
+.heroSkeleton {
+  background: linear-gradient(
+    90deg,
+    var(--neutral-500) 25%,
+    var(--neutral-400) 50%,
+    var(--neutral-500) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.heroSkeleton {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroBtnSkeleton {
+  width: 168px;
+  height: 44px;
+  border-radius: var(--radius-3);
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+.profileSection {
+  padding-top: var(--spacing-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.profileTop {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.selectorSkeleton {
+  width: min(240px, 100%);
+  height: 44px;
+  border-radius: var(--radius-3);
+}
+
+.profileGrid {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-7);
+}
+
+.logoSkeleton {
+  width: 140px;
+  height: 140px;
+  border-radius: var(--radius-4);
+  flex-shrink: 0;
+}
+
+.profileText {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.titleSkeleton {
+  width: min(320px, 80%);
+  height: 36px;
+  border-radius: var(--radius-2);
+  margin-bottom: var(--spacing-1);
+}
+
+.lineFull,
+.line94,
+.line88,
+.line68 {
+  height: 16px;
+  border-radius: var(--radius-1);
+}
+
+.lineFull { width: 100%; }
+.line94 { width: 94%; }
+.line88 { width: 88%; }
+.line68 { width: 68%; }
+
+.vmSection {
+  padding-top: var(--spacing-9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-5);
+}
+
+.sectionTitleSkeleton {
+  width: 200px;
+  height: 30px;
+  border-radius: var(--radius-2);
+}
+
+.visionSkeleton {
+  width: 100%;
+  height: 108px;
+  border-radius: var(--radius-4);
+}
+
+.missionGrid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-5);
+}
+
+.missionCardSkeleton {
+  height: 160px;
+  border-radius: var(--radius-4);
+}
+
+@media (max-width: 900px) {
+  .heroSkeleton {
+    height: 320px;
+  }
+
+  .profileGrid {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-5);
+  }
+
+  .profileText {
+    width: 100%;
+    align-items: center;
+  }
+
+  .missionGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .heroSkeleton {
+    height: 220px;
+  }
+
+  .profileTop {
+    justify-content: stretch;
+  }
+
+  .selectorSkeleton {
+    width: 100%;
+  }
+
+  .logoSkeleton {
+    width: 112px;
+    height: 112px;
+  }
+}

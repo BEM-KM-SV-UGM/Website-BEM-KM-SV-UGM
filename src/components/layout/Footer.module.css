@@ -84,8 +84,10 @@
   font-size: 0.95rem;
 }
 
-.emailLink:hover {
-  text-decoration: underline;
+.emailLink:hover,
+.emailLink:focus-visible {
+  color: var(--neutral-100);
+  text-decoration: none;
 }
 
 .socials {
