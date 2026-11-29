@@ -91,11 +91,6 @@ export async function saveArticle(formData) {
   const involvedPeople = sanitizeInvolvedPeople(
     parseJsonArray(formData.get("involved_people_json"))
   );
-  if (involvedPeople.length === 0) {
-    return {
-      error: "Minimal 1 pihak yang terlibat (Nama & Biro/Kementerian) wajib diisi.",
-    };
-  }
   const invalidPerson = involvedPeople.find(
     (p) => !BEM_DIVISIONS.includes(p.division)
   );

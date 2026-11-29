@@ -26,7 +26,7 @@
 .sectionHeadingGroup {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--spacing-1);
 }
 
 .sectionStepTitle {
@@ -44,8 +44,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--radius-full);
   background-color: var(--primary-400);
   color: var(--neutral-100);
@@ -59,6 +59,10 @@
   font-size: var(--text-b4);
   line-height: var(--lh-b4);
   color: var(--neutral-900);
+}
+
+.sectionStepTitle + .sectionStepDesc {
+  padding-left: calc(24px + var(--spacing-2));
 }
 
 /* Memastikan label & input di .grid2 sejajar sempurna */

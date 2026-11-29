@@ -7,6 +7,7 @@ import { ArrowLeftIcon } from "@solar-icons/react/line-duotone/arrow-left";
 import { ArrowRightIcon } from "@solar-icons/react/line-duotone/arrow-right";
 import Chip from "@/components/ui/Chip";
 import { normalizeExternalPhotoUrl } from "@/lib/articleMedia";
+import { RichArticleBlocks } from "@/lib/articleContent";
 import ArticleShareModal from "./ArticleShareModal";
 import styles from "./ArticleDetail.module.css";
 
@@ -203,11 +204,9 @@ export default function ArticleDetail({ article }) {
             </button>
           </div>
 
-          {/* Isi artikel — B-1 Neutral-900 */}
+          {/* Isi artikel — mendukung bold, italic, list, numbering, heading, kutipan, & link */}
           <div className={styles.content}>
-            {article.content.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+            <RichArticleBlocks content={article.content} />
           </div>
 
           {/* Section Pihak yang Terlibat (di bawah body artikel agar artikel tidak terasa terskip) */}
