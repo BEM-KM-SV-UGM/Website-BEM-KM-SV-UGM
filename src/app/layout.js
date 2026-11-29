@@ -13,7 +13,7 @@ import "./globals.css";
 // Variable --font-plus-jakarta-sans dipakai oleh --font-sans di globals.css.
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  style: ["normal", "italic"],
   variable: "--font-plus-jakarta-sans",
   display: "swap",
 });

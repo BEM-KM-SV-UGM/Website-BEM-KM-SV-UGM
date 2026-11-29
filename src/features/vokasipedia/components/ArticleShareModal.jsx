@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Button from "@/components/ui/Button";
 import styles from "./ArticleShareModal.module.css";
 
@@ -198,9 +199,12 @@ async function generateStoryPngBlob({ article }) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Edge-to-edge top thumbnail
+  // Edge-to-edge top thumbnail (strictly clipped to card top AND imgH so any aspect ratio never overlaps title)
   ctx.save();
   drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
+  ctx.clip();
+  ctx.beginPath();
+  ctx.rect(cardX, cardY, cardW, imgH);
   ctx.clip();
   ctx.fillStyle = "#E9EDF7";
   ctx.fillRect(cardX, cardY, cardW, imgH);
@@ -283,14 +287,17 @@ export default function ArticleShareModal({ open, onClose, article }) {
 
   useEffect(() => {
     if (!open) return undefined;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     const onKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, onClose]);
@@ -360,7 +367,7 @@ export default function ArticleShareModal({ open, onClose, article }) {
     }
   };
 
-  return (
+  const modalNode = (
     <div
       className={styles.backdrop}
       onClick={onClose}
@@ -370,14 +377,9 @@ export default function ArticleShareModal({ open, onClose, article }) {
     >
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.head}>
-          <div>
-            <h2 id="ig-share-title" className={styles.headTitle}>
-              Bagikan ke Instagram Story
-            </h2>
-            <p className={styles.headSub}>
-              Dirancang sesuai safe zone IG Story (1080×1920) dengan ruang khusus stiker link di bawah kartu.
-            </p>
-          </div>
+          <h2 id="ig-share-title" className={styles.headTitle}>
+            Bagikan ke Instagram Story
+          </h2>
           <button
             type="button"
             className={styles.closeBtn}
@@ -453,50 +455,57 @@ export default function ArticleShareModal({ open, onClose, article }) {
           </div>
         </div>
 
-        <div className={styles.linkBox}>
-          <input
-            type="text"
-            readOnly
-            value={articleUrl}
-            className={styles.linkInput}
-            aria-label="Tautan artikel"
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleCopyLink}
-            className={styles.copyBtn}
-          >
-            {copied ? "Tersalin" : "Salin Link"}
-          </Button>
-        </div>
+        <div className={styles.controlsCol}>
+          <div className={styles.linkSection}>
+            <span className={styles.fieldLabel}>Tautan Artikel</span>
+            <div className={styles.linkBox}>
+              <input
+                type="text"
+                readOnly
+                value={articleUrl}
+                className={styles.linkInput}
+                aria-label="Tautan artikel"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleCopyLink}
+                className={styles.copyBtn}
+              >
+                {copied ? "Tersalin" : "Salin Tautan"}
+              </Button>
+            </div>
+          </div>
 
-        <div className={styles.footerActions}>
-          <Button
-            type="button"
-            variant="primary"
-            size="md"
-            disabled={busy}
-            onClick={handleDownloadStory}
-            className={styles.actionBtn}
-          >
-            {busy ? "Menyiapkan..." : "Unduh Story (PNG)"}
-          </Button>
-          {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
+          <div className={styles.footerActions}>
             <Button
               type="button"
-              variant="outline"
+              variant="primary"
               size="md"
               disabled={busy}
-              onClick={handleNativeShare}
+              onClick={handleDownloadStory}
               className={styles.actionBtn}
             >
-              Bagikan Langsung
+              {busy ? "Menyiapkan..." : "Unduh Gambar"}
             </Button>
-          )}
+            {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                disabled={busy}
+                onClick={handleNativeShare}
+                className={styles.actionBtn}
+              >
+                Bagikan Langsung
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(modalNode, document.body) : null;
 }

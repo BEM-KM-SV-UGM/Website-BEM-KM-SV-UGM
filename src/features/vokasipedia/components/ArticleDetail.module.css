@@ -168,23 +168,110 @@
   color: var(--neutral-900);
 }
 
-/* Body konten — B-1: 18px/27px Medium, Neutral-900 */
+/* Body konten — B-1: 18px Regular, Neutral-1000 */
 .content {
   flex: 1 0 0;
   align-self: stretch;
-  color: var(--neutral-900);
-  text-align: justify;
+  color: var(--neutral-1000);
+  text-align: left;
   font-size: var(--text-b1);
-  font-weight: 500;
-  line-height: var(--lh-b1);
+  font-weight: 400;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
 }
 
 .content p {
-  margin: 0 0 var(--spacing-5);
+  margin: 0 0 var(--spacing-4);
 }
 
-.content p:last-child {
+.content p:last-child,
+.content ul:last-child,
+.content ol:last-child,
+.content blockquote:last-child {
   margin-bottom: 0;
+}
+
+.content h2 {
+  margin: var(--spacing-7) 0 var(--spacing-3);
+  font-size: var(--text-h6);
+  line-height: var(--lh-h6);
+  font-weight: 700;
+  color: var(--neutral-1000);
+  text-align: left;
+}
+
+.content h3 {
+  margin: var(--spacing-6) 0 var(--spacing-2);
+  font-size: var(--text-h7);
+  line-height: var(--lh-h7);
+  font-weight: 700;
+  color: var(--neutral-1000);
+  text-align: left;
+}
+
+.content h2:first-child,
+.content h3:first-child {
+  margin-top: 0;
+}
+
+.content ul,
+.content ol {
+  margin: var(--spacing-3) 0 var(--spacing-4);
+  padding-left: var(--spacing-6);
+  text-align: left;
+}
+
+.content ul {
+  list-style-type: disc;
+}
+
+.content ol {
+  list-style-type: decimal;
+}
+
+.content li {
+  margin-bottom: var(--spacing-2);
+  padding-left: var(--spacing-1);
+}
+
+.content li:last-child {
+  margin-bottom: 0;
+}
+
+.content blockquote {
+  margin: var(--spacing-5) 0;
+  padding: var(--spacing-4) var(--spacing-5);
+  border-left: 3px solid var(--primary-400);
+  background-color: var(--neutral-100);
+  border-radius: 0 var(--radius-3) var(--radius-3) 0;
+  color: var(--neutral-900);
+  font-style: italic;
+  text-align: left;
+}
+
+.content strong {
+  font-weight: 700;
+  color: var(--neutral-1000);
+}
+
+.content em {
+  font-style: italic;
+}
+
+.content u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.content a {
+  color: var(--primary-400);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.content a:hover {
+  color: var(--primary-500);
 }
 
 /* ── Sidebar kanan: Baca Lainnya ── */
@@ -408,6 +495,18 @@
     font-size: var(--text-b2);
     line-height: 1.75;
     color: var(--neutral-1000);
+  }
+
+  .content h2 {
+    margin: var(--spacing-6) 0 var(--spacing-2);
+    font-size: var(--text-h7);
+    line-height: var(--lh-h7);
+  }
+
+  .content h3 {
+    margin: var(--spacing-5) 0 var(--spacing-2);
+    font-size: var(--text-b1);
+    line-height: var(--lh-b1);
   }
 }
 

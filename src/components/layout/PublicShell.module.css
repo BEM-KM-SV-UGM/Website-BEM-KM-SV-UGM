@@ -1,6 +1,5 @@
 .stageEnter {
   animation: pageMographIn 0.48s cubic-bezier(0.19, 1, 0.22, 1);
-  will-change: transform, opacity;
 }
 
 /* Koreografi stagger halus ala motion graphics untuk section-section awal halaman */

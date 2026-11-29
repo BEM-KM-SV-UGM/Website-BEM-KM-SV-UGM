@@ -9,6 +9,7 @@ import { DocumentTextIcon } from "@solar-icons/react/line-duotone/document-text"
 import { CheckIcon } from "@solar-icons/react/line-duotone/check";
 import { saveArticle, togglePublishArticle, deleteArticle } from "./actions";
 import { BEM_DIVISIONS } from "@/lib/bemDivisions";
+import RichArticleEditor from "./RichArticleEditor";
 import styles from "../faq/faq.module.css";
 import localStyles from "./vokasipedia.module.css";
 
@@ -36,13 +37,91 @@ function parseInitialDivisions(editing, isEditor, lockedDivision) {
 }
 
 function parseInitialPeople(editing) {
-  if (editing && Array.isArray(editing.involved_people) && editing.involved_people.length > 0) {
+  if (editing && Array.isArray(editing.involved_people)) {
     return editing.involved_people.map((p) => ({
       name: p?.name || "",
       division: p?.division || BEM_DIVISIONS[0],
     }));
   }
-  return [{ name: "", division: BEM_DIVISIONS[0] }];
+  return [];
+}
+
+const DIVISION_ALIASES = {
+  inti: "Pengurus Inti",
+  pi: "Pengurus Inti",
+  sekab: "Biro Sekretaris Kabinet",
+  sekretaris: "Biro Sekretaris Kabinet",
+  benkab: "Biro Bendahara Kabinet",
+  bendahara: "Biro Bendahara Kabinet",
+  psdm: "Biro Pengembangan Sumber Daya Manusia",
+  kwu: "Biro Kewirausahaan dan Kemitraan",
+  kewirus: "Biro Kewirausahaan dan Kemitraan",
+  medinfo: "Biro Media dan Informasi",
+  kastrat: "Kementerian Kajian Strategis",
+  kesma: "Kementerian Kesejahteraan Mahasiswa",
+  adkesma: "Kementerian Kesejahteraan Mahasiswa",
+  miop: "Kementerian Manajemen Isu dan Opini",
+  mikab: "Kementerian Minat dan Bakat",
+  minbak: "Kementerian Minat dan Bakat",
+  rak: "Kementerian Riset Aplikatif dan Keilmuan",
+  riset: "Kementerian Riset Aplikatif dan Keilmuan",
+  sinergi: "Kementerian Sinergi Mahasiswa",
+  jarek: "Kementerian Jaringan Eksternal",
+  eksternal: "Kementerian Jaringan Eksternal",
+  sosmas: "Kementerian Sosial Masyarakat",
+};
+
+function matchKnownDivision(raw) {
+  const clean = String(raw || "").trim().toLowerCase();
+  if (!clean) return null;
+  const exact = BEM_DIVISIONS.find((d) => d.toLowerCase() === clean);
+  if (exact) return exact;
+  if (DIVISION_ALIASES[clean]) return DIVISION_ALIASES[clean];
+  const partial = BEM_DIVISIONS.filter((d) => d.toLowerCase().includes(clean));
+  return partial.length === 1 ? partial[0] : null;
+}
+
+function parseBatchPeopleLines(text, fallbackDivision) {
+  const nonEmpty = String(text || "")
+    .split(/\r?\n/)
+    .map((line, index) => ({ line: line.trim(), lineNo: index + 1 }))
+    .filter((item) => item.line.length > 0);
+
+  const errors = [];
+  const parsed = [];
+
+  for (const { line, lineNo } of nonEmpty) {
+    const matchSep = line.match(/\s[-|]\s|\t|,/);
+    if (!matchSep) {
+      parsed.push({ name: line, division: fallbackDivision });
+      continue;
+    }
+
+    const sepIdx = matchSep.index;
+    const sepLen = matchSep[0].length;
+    const name = line.slice(0, sepIdx).trim();
+    const rawDiv = line.slice(sepIdx + sepLen).trim();
+
+    if (!name) {
+      errors.push(`Baris ${lineNo}: nama tidak boleh kosong.`);
+      continue;
+    }
+    if (!rawDiv) {
+      parsed.push({ name, division: fallbackDivision });
+      continue;
+    }
+
+    const matchedDiv = matchKnownDivision(rawDiv);
+    if (!matchedDiv) {
+      errors.push(
+        `Baris ${lineNo}: "${rawDiv}" tidak cocok dengan Biro/Kementerian resmi.`
+      );
+      continue;
+    }
+    parsed.push({ name, division: matchedDiv });
+  }
+
+  return { parsed, errors, totalLines: nonEmpty.length };
 }
 
 function parseInitialPhotos(editing) {
@@ -194,6 +273,9 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
   const [involvedPeople, setInvolvedPeople] = useState(() => parseInitialPeople(editing));
   const [showBatch, setShowBatch] = useState(false);
   const [batchText, setBatchText] = useState("");
+  const [batchDefaultDiv, setBatchDefaultDiv] = useState(
+    () => (isEditor && lockedDivision ? lockedDivision : BEM_DIVISIONS[0])
+  );
   const [batchError, setBatchError] = useState("");
   const [docPhotos, setDocPhotos] = useState(() => parseInitialPhotos(editing));
   const [imageError, setImageError] = useState("");
@@ -226,67 +308,25 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
   };
 
   const removePerson = (idx) => {
-    setInvolvedPeople((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== idx)));
+    setInvolvedPeople((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const matchKnownDivision = (raw) => {
-    const clean = String(raw || "").trim();
-    if (!clean) return null;
-    return BEM_DIVISIONS.find((d) => d.toLowerCase() === clean.toLowerCase()) || null;
-  };
+  const batchPreview = parseBatchPeopleLines(batchText, batchDefaultDiv);
 
   const applyBatchPeople = () => {
     setBatchError("");
-    const rawLines = batchText.split(/\r?\n/);
-    const nonEmpty = rawLines
-      .map((line, index) => ({ line: line.trim(), lineNo: index + 1 }))
-      .filter((item) => item.line.length > 0);
-
-    if (nonEmpty.length === 0) {
-      setBatchError("Masukkan minimal 1 baris dengan format: Nama - Biro/Kementerian.");
+    if (batchPreview.totalLines === 0) {
+      setBatchError("Masukkan minimal 1 baris nama (bisa langsung nama saja atau Nama - Biro/Kementerian).");
       return;
     }
-
-    const errors = [];
-    const parsed = [];
-
-    for (const { line, lineNo } of nonEmpty) {
-      const sepIdx = line.indexOf(" - ");
-      const dashIdx = sepIdx !== -1 ? sepIdx : line.indexOf("-");
-      const sepLen = sepIdx !== -1 ? 3 : 1;
-
-      if (dashIdx === -1) {
-        errors.push(`Baris ${lineNo}: harus menggunakan pemisah "-" (Nama - Biro/Kementerian).`);
-        continue;
-      }
-
-      const name = line.slice(0, dashIdx).trim();
-      const rawDiv = line.slice(dashIdx + sepLen).trim();
-
-      if (!name) {
-        errors.push(`Baris ${lineNo}: nama tidak boleh kosong.`);
-        continue;
-      }
-
-      const matchedDiv = matchKnownDivision(rawDiv);
-      if (!matchedDiv) {
-        errors.push(
-          `Baris ${lineNo}: Biro/Kementerian "${rawDiv || "(kosong)"}" tidak terdaftar di daftar resmi.`
-        );
-        continue;
-      }
-
-      parsed.push({ name, division: matchedDiv });
-    }
-
-    if (errors.length > 0) {
-      setBatchError(errors.join(" "));
+    if (batchPreview.errors.length > 0) {
+      setBatchError(batchPreview.errors.join(" "));
       return;
     }
 
     setInvolvedPeople((prev) => {
       const cleanedPrev = prev.filter((p) => p.name.trim() !== "");
-      return [...cleanedPrev, ...parsed];
+      return [...cleanedPrev, ...batchPreview.parsed];
     });
     setBatchText("");
     setBatchError("");
@@ -329,7 +369,7 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
                 <span>Informasi Utama</span>
               </h3>
               <p className={localStyles.sectionStepDesc}>
-                Judul, penyunting, tautan URL, dan ringkasan artikel yang tampil di kartu VokasiPedia.
+                Judul, penyunting, slug URL, dan ringkasan yang tampil pada kartu artikel
               </p>
             </div>
           </div>
@@ -434,7 +474,7 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
                 <span>Biro / Kementerian Pelaksana</span>
               </h3>
               <p className={localStyles.sectionStepDesc}>
-                Pilih 1 atau lebih Biro/Kementerian yang berkolaborasi dalam kegiatan atau artikel ini (tampil sebagai chip).
+                Pilih satu atau lebih Biro/Kementerian yang berkolaborasi pada artikel ini
               </p>
             </div>
             <span className={localStyles.countPill}>
@@ -477,10 +517,10 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
             <div className={localStyles.sectionHeadingGroup}>
               <h3 className={localStyles.sectionStepTitle}>
                 <span className={localStyles.sectionStepBadge}>3</span>
-                <span className={localStyles.fieldRequired}>Pihak yang Terlibat</span>
+                <span>Pihak yang Terlibat (Opsional)</span>
               </h3>
               <p className={localStyles.sectionStepDesc}>
-                Berbeda dengan penulis — tampil di section teratas artikel dalam format Nama — Asal Biro/Kementerian.
+                Ditampilkan di bawah isi artikel apabila diisi
               </p>
             </div>
             <div className={localStyles.subActions}>
@@ -503,89 +543,138 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
 
           {showBatch && (
             <div className={localStyles.batchBox}>
-              <p className={localStyles.batchHint}>
-                Tempel daftar banyak orang sekaligus (1 baris = 1 orang) dengan format{" "}
-                <strong>Nama - Asal Biro/Kementerian</strong>:
-                <code className={localStyles.batchExample}>
-                  Bitha - Biro Kewirausahaan dan Kemitraan
-                  <br />
-                  Ahmad Rizwan - Biro Media dan Informasi
-                </code>
-              </p>
-              <textarea
-                className={styles.textarea}
-                rows={4}
-                value={batchText}
-                onChange={(e) => {
-                  setBatchText(e.target.value);
-                  if (batchError) setBatchError("");
-                }}
-                placeholder={"Nama 1 - Biro Media dan Informasi\nNama 2 - Kementerian Kesejahteraan Mahasiswa"}
-              />
-              {batchError && (
-                <p className={styles.errorBanner} role="alert">
-                  <DangerTriangleIcon size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
-                  <span>{batchError}</span>
-                </p>
-              )}
-              <div>
-                <button
-                  type="button"
-                  className={styles.btnPrimary}
-                  onClick={applyBatchPeople}
-                >
-                  Terapkan ke Daftar
-                </button>
-              </div>
-            </div>
-          )}
-
-          <div className={localStyles.repeaterList}>
-            {involvedPeople.map((person, idx) => {
-              const isCustomDivision =
-                person.division && !BEM_DIVISIONS.includes(person.division);
-              const selectOptions = isCustomDivision
-                ? [person.division, ...BEM_DIVISIONS]
-                : BEM_DIVISIONS;
-
-              return (
-                <div key={idx} className={localStyles.personRow}>
-                  <span className={localStyles.rowBadge} aria-hidden="true">
-                    {idx + 1}
-                  </span>
-                  <input
-                    className={styles.input}
-                    value={person.name}
-                    onChange={(e) => updatePerson(idx, "name", e.target.value)}
-                    placeholder="Nama lengkap"
-                    aria-label={`Nama orang terlibat ${idx + 1}`}
-                    required={idx === 0}
-                  />
+              <div style={{ display: "grid", gap: "var(--spacing-3)" }}>
+                <label className={styles.label}>
+                  <span>Biro / Kementerian Default (jika baris hanya berisi nama)</span>
                   <select
                     className={styles.select}
-                    value={person.division}
-                    onChange={(e) => updatePerson(idx, "division", e.target.value)}
-                    aria-label={`Biro atau Kementerian orang terlibat ${idx + 1}`}
-                    required={idx === 0}
+                    value={batchDefaultDiv}
+                    onChange={(e) => setBatchDefaultDiv(e.target.value)}
                   >
-                    {selectOptions.map((div) => (
+                    {BEM_DIVISIONS.map((div) => (
                       <option key={div} value={div}>
                         {div}
                       </option>
                     ))}
                   </select>
+                </label>
+
+                <p className={localStyles.batchHint}>
+                  Tempel daftar nama (1 baris = 1 orang). Cukup tulis{" "}
+                  <strong>Nama saja</strong> (pakai biro default di atas), atau{" "}
+                  <strong>Nama - Biro/Singkatan</strong> (mis. <code>Medinfo</code>,{" "}
+                  <code>Kastrat</code>, <code>PSDM</code>):
+                  <code className={localStyles.batchExample}>
+                    Ahmad Rizwan Hamka
+                    <br />
+                    Bitha - Kewirausahaan
+                    <br />
+                    Nadia - Medinfo
+                  </code>
+                </p>
+
+                <textarea
+                  className={styles.textarea}
+                  rows={4}
+                  value={batchText}
+                  onChange={(e) => {
+                    setBatchText(e.target.value);
+                    if (batchError) setBatchError("");
+                  }}
+                  placeholder={"Ahmad Rizwan Hamka\nBitha - Kewirausahaan\nNadia - Medinfo"}
+                />
+
+                {batchPreview.totalLines > 0 && !batchError && (
+                  <p style={{ margin: 0, fontSize: "var(--text-b4)", color: batchPreview.errors.length > 0 ? "var(--secondary-600)" : "var(--green-200)", fontWeight: 600 }}>
+                    {batchPreview.errors.length > 0
+                      ? `${batchPreview.parsed.length} valid, ${batchPreview.errors.length} baris perlu dicek (${batchPreview.errors[0]})`
+                      : `${batchPreview.parsed.length} orang siap ditambahkan ke daftar.`}
+                  </p>
+                )}
+
+                {batchError && (
+                  <p className={styles.errorBanner} role="alert">
+                    <DangerTriangleIcon size={16} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                    <span>{batchError}</span>
+                  </p>
+                )}
+
+                <div style={{ display: "flex", gap: "var(--spacing-2)", flexWrap: "wrap" }}>
                   <button
                     type="button"
-                    className={localStyles.removeBtn}
-                    onClick={() => removePerson(idx)}
-                    disabled={involvedPeople.length <= 1}
+                    className={styles.btnPrimary}
+                    onClick={applyBatchPeople}
                   >
-                    Hapus
+                    {batchPreview.parsed.length > 0
+                      ? `Tambahkan ${batchPreview.parsed.length} Orang`
+                      : "Terapkan ke Daftar"}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.btnSecondary}
+                    onClick={() => {
+                      setBatchText("");
+                      setBatchError("");
+                      setShowBatch(false);
+                    }}
+                  >
+                    Batal
                   </button>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            </div>
+          )}
+
+          {involvedPeople.length === 0 ? (
+            <p style={{ margin: 0, fontSize: "var(--text-b3)", color: "var(--neutral-800)" }}>
+              Belum ada pihak terlibat yang ditambahkan (opsional). Klik{" "}
+              <strong>+ Tambah Orang</strong> atau <strong>Batch Input</strong> jika ingin menambahkan.
+            </p>
+          ) : (
+            <div className={localStyles.repeaterList}>
+              {involvedPeople.map((person, idx) => {
+                const isCustomDivision =
+                  person.division && !BEM_DIVISIONS.includes(person.division);
+                const selectOptions = isCustomDivision
+                  ? [person.division, ...BEM_DIVISIONS]
+                  : BEM_DIVISIONS;
+
+                return (
+                  <div key={idx} className={localStyles.personRow}>
+                    <span className={localStyles.rowBadge} aria-hidden="true">
+                      {idx + 1}
+                    </span>
+                    <input
+                      className={styles.input}
+                      value={person.name}
+                      onChange={(e) => updatePerson(idx, "name", e.target.value)}
+                      placeholder="Nama lengkap (opsional)"
+                      aria-label={`Nama orang terlibat ${idx + 1}`}
+                    />
+                    <select
+                      className={styles.select}
+                      value={person.division}
+                      onChange={(e) => updatePerson(idx, "division", e.target.value)}
+                      aria-label={`Biro atau Kementerian orang terlibat ${idx + 1}`}
+                    >
+                      {selectOptions.map((div) => (
+                        <option key={div} value={div}>
+                          {div}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className={localStyles.removeBtn}
+                      onClick={() => removePerson(idx)}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         {/* 4. Konten Artikel */}
@@ -597,19 +686,16 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
                 <span className={localStyles.fieldRequired}>Isi Artikel</span>
               </h3>
               <p className={localStyles.sectionStepDesc}>
-                Pisahkan paragraf dengan baris kosong (Enter 2×) agar mudah dibaca di halaman publik.
+                Gunakan toolbar untuk format tebal, miring, subjudul, daftar poin, penomoran, kutipan, atau tautan
               </p>
             </div>
           </div>
 
-          <textarea
-            className={styles.textarea}
+          <RichArticleEditor
+            key={editing?.id || "new"}
             name="content"
-            rows={8}
             defaultValue={editing?.content || ""}
-            placeholder="Tulis isi artikel di sini..."
             required
-            style={{ minHeight: 180 }}
           />
         </section>
 
@@ -622,7 +708,7 @@ function ArticleForm({ editing, isEditor, defaultAuthor, lockedDivision, isPendi
                 <span>Media Header &amp; Dokumentasi</span>
               </h3>
               <p className={localStyles.sectionStepDesc}>
-                1 gambar utama landscape untuk header/thumbnail + maksimal 6 link foto dokumentasi eksternal.
+                Satu gambar utama landscape untuk header dan maksimal 6 tautan foto dokumentasi eksternal
               </p>
             </div>
           </div>
@@ -943,7 +1029,7 @@ export default function VokasipediaManager({ initialArticles, profile, loadError
                   const divDisplay =
                     Array.isArray(a.divisions) && a.divisions.length > 0
                       ? a.divisions.join(", ")
-                      : a.division || "—";
+                      : a.division || "-";
                   return (
                     <tr key={a.id}>
                       <td>
