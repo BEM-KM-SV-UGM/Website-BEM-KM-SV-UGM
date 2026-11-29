@@ -1,0 +1,203 @@
+.editor {
+  position: relative;
+  border: 1px solid var(--neutral-500);
+  border-radius: 10px;
+  background: var(--neutral-100);
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.editor:focus-within {
+  border-color: var(--primary-400);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-400) 14%, transparent);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--neutral-200);
+  border-bottom: 1px solid var(--neutral-400);
+}
+
+.toolGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sep {
+  width: 1px;
+  height: 24px;
+  background: var(--neutral-500);
+}
+
+.toolBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--neutral-1000);
+  font-family: inherit;
+  font-size: var(--text-b4);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.toolBtn svg {
+  display: block;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.toolBtnWide {
+  padding: 0 12px;
+}
+
+.toolText {
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.toolBtn:hover:not(:disabled) {
+  background: var(--neutral-100);
+  border-color: var(--neutral-500);
+}
+
+.toolBtn:disabled {
+  color: var(--neutral-800);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.toolBtnActive {
+  background: var(--primary-10);
+  border-color: var(--primary-200);
+  color: var(--primary-500);
+}
+
+.toolBtnActive:hover:not(:disabled) {
+  background: var(--primary-10);
+  border-color: var(--primary-300);
+  color: var(--primary-500);
+}
+
+.surface {
+  min-height: 380px;
+  padding: 20px 24px;
+  background: var(--neutral-100);
+  color: var(--neutral-1000);
+  font-family: inherit;
+  font-size: var(--text-b2);
+  line-height: 1.75;
+  outline: none;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.surface:empty::before {
+  content: attr(data-placeholder);
+  color: var(--neutral-700);
+  pointer-events: none;
+}
+
+.surface p {
+  margin: 0 0 16px;
+}
+
+.surface p:last-child {
+  margin-bottom: 0;
+}
+
+.surface h2 {
+  margin: 28px 0 12px;
+  font-size: var(--text-h6);
+  line-height: var(--lh-h6);
+  font-weight: 700;
+  color: var(--neutral-1000);
+}
+
+.surface h3 {
+  margin: 24px 0 8px;
+  font-size: var(--text-h7);
+  line-height: var(--lh-h7);
+  font-weight: 700;
+  color: var(--neutral-1000);
+}
+
+.surface h2:first-child,
+.surface h3:first-child {
+  margin-top: 0;
+}
+
+.surface blockquote {
+  margin: 20px 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--primary-400);
+  background: var(--neutral-200);
+  border-radius: 0 8px 8px 0;
+  color: var(--neutral-900);
+  font-style: italic;
+}
+
+.surface ul,
+.surface ol {
+  margin: 12px 0 16px;
+  padding-left: 24px;
+}
+
+.surface ul {
+  list-style-type: disc;
+}
+
+.surface ol {
+  list-style-type: decimal;
+}
+
+.surface li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+.surface li:last-child {
+  margin-bottom: 0;
+}
+
+.surface strong {
+  font-weight: 700;
+  color: var(--neutral-1000);
+}
+
+.surface em {
+  font-style: italic;
+}
+
+.surface u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.surface a {
+  color: var(--primary-400);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.srInput {
+  position: absolute;
+  bottom: 0;
+  left: 16px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
