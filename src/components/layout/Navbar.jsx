@@ -13,13 +13,14 @@ import styles from "./Navbar.module.css";
 import { ChatSquareCallIcon } from "@solar-icons/react/bold-duotone/chat-square-call";
 
 function isActive(pathname, item) {
+  const path = pathname || "/";
   if (item.href === "/") {
-    return pathname === "/";
+    return path === "/" || path === "/index";
   }
-  if (item.children?.some((sub) => pathname === sub.href || pathname.startsWith(`${sub.href}/`))) {
+  if (item.children?.some((sub) => path === sub.href || path.startsWith(`${sub.href}/`))) {
     return true;
   }
-  return pathname.startsWith(item.href);
+  return path === item.href || path.startsWith(`${item.href}/`);
 }
 
 export default function Navbar({ siteSettings }) {
