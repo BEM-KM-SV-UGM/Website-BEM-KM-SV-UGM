@@ -131,6 +131,7 @@
 
   /* --- Layout project --- */
   --container-width: 100%;
+  --navbar-height: 80px;
 }
 
 /* --- Reset --- */
@@ -239,7 +240,11 @@ img {
 }
 
 main {
-  min-height: 70vh;
+  min-height: 70dvh;
+}
+
+.publicMain {
+  padding-top: calc(var(--navbar-height) + env(safe-area-inset-top, 0px));
 }
 
 /* --- Utility --- */
@@ -251,7 +256,11 @@ main {
   padding-inline: 72px !important;
 }
 
-/* Cegah scroll horizontal tak sengaja di layar kecil. */
+/* Cegah scroll horizontal tak sengaja di layar kecil & offset anchor link. */
+html {
+  scroll-padding-top: calc(var(--navbar-height) + env(safe-area-inset-top, 0px) + var(--spacing-4));
+}
+
 html,
 body {
   overflow-x: clip;
@@ -270,6 +279,10 @@ iframe {
 }
 
 @media (max-width: 768px) {
+  :root {
+    --navbar-height: 64px;
+  }
+
   .container {
     padding-inline: var(--spacing-5) !important; /* 20px */
   }

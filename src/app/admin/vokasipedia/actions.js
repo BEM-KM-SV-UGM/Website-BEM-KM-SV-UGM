@@ -1,10 +1,31 @@
 "use server";
 
+import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { uploadToImageKit } from "@/lib/uploadImage";
 import { BEM_DIVISIONS } from "@/lib/bemDivisions";
 import { requireActionRole } from "@/lib/auth";
+import {
+  sanitizeDocumentationPhotos,
+  sanitizeInvolvedPeople,
+} from "@/lib/articleMedia";
+
+const MAX_TITLE_WORDS = 12;
+const MIN_WIDTH = 1200;
+const MIN_HEIGHT = 675;
+const MAX_WIDTH = 3840;
+const MAX_HEIGHT = 2160;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+function parseJsonArray(raw) {
+  try {
+    const parsed = JSON.parse(String(raw || "[]"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export async function saveArticle(formData) {
   const auth = await requireActionRole(["super_admin", "admin", "editor"]);
@@ -20,7 +41,20 @@ export async function saveArticle(formData) {
     return { error: "Judul artikel wajib diisi." };
   }
 
-  let division = String(formData.get("division") || "").trim();
+  const titleWordCount = title.split(/\s+/).filter(Boolean).length;
+  if (titleWordCount > MAX_TITLE_WORDS) {
+    return {
+      error: `Judul artikel maksimal ${MAX_TITLE_WORDS} kata (saat ini ${titleWordCount} kata).`,
+    };
+  }
+
+  const rawDivisions = formData
+    .getAll("divisions")
+    .map((d) => String(d || "").trim())
+    .filter((d) => BEM_DIVISIONS.includes(d));
+
+  let divisions = Array.from(new Set(rawDivisions));
+  let division = divisions[0] || String(formData.get("division") || "").trim();
   let author = String(formData.get("author") || "").trim();
 
   if (isEditor) {
@@ -39,13 +73,69 @@ export async function saveArticle(formData) {
       }
     }
     division = profile.division;
+    divisions = Array.from(new Set([profile.division, ...divisions]));
     author = profile.username || "";
   } else {
-    if (!BEM_DIVISIONS.includes(division)) {
-      return { error: "Pilihan Biro / Kementerian tidak valid." };
+    if (divisions.length === 0 && BEM_DIVISIONS.includes(division)) {
+      divisions = [division];
     }
+    if (divisions.length === 0) {
+      return { error: "Pilih minimal 1 Biro / Kementerian yang terlibat." };
+    }
+    division = divisions[0];
     if (!author) {
       author = profile.username || "Admin";
+    }
+  }
+
+  const involvedPeople = sanitizeInvolvedPeople(
+    parseJsonArray(formData.get("involved_people_json"))
+  );
+  if (involvedPeople.length === 0) {
+    return {
+      error: "Minimal 1 pihak yang terlibat (Nama & Biro/Kementerian) wajib diisi.",
+    };
+  }
+  const invalidPerson = involvedPeople.find(
+    (p) => !BEM_DIVISIONS.includes(p.division)
+  );
+  if (invalidPerson) {
+    return {
+      error: `Biro/Kementerian "${invalidPerson.division}" untuk "${invalidPerson.name}" tidak valid. Pilih dari daftar resmi.`,
+    };
+  }
+
+  const documentationPhotos = sanitizeDocumentationPhotos(
+    parseJsonArray(formData.get("documentation_photos_json"))
+  );
+
+  const thumbnailFile = formData.get("thumbnail");
+  if (thumbnailFile && typeof thumbnailFile !== "string" && thumbnailFile.size > 0) {
+    if (thumbnailFile.size > MAX_FILE_BYTES) {
+      return { error: "Ukuran gambar header/thumbnail maksimal 5 MB." };
+    }
+    try {
+      const buf = Buffer.from(await thumbnailFile.arrayBuffer());
+      const meta = await sharp(buf).rotate().metadata();
+      const w = meta.width || 0;
+      const h = meta.height || 0;
+      if (w <= h) {
+        return {
+          error: `Gambar header/thumbnail wajib landscape (lebar > tinggi). Ukuran terdeteksi: ${w}×${h} px.`,
+        };
+      }
+      if (w < MIN_WIDTH || h < MIN_HEIGHT) {
+        return {
+          error: `Resolusi gambar terlalu kecil (${w}×${h} px). Minimal ${MIN_WIDTH}×${MIN_HEIGHT} px.`,
+        };
+      }
+      if (w > MAX_WIDTH || h > MAX_HEIGHT) {
+        return {
+          error: `Resolusi gambar terlalu besar (${w}×${h} px). Maksimal ${MAX_WIDTH}×${MAX_HEIGHT} px.`,
+        };
+      }
+    } catch {
+      return { error: "File gambar header/thumbnail tidak valid atau rusak." };
     }
   }
 
@@ -58,7 +148,10 @@ export async function saveArticle(formData) {
     slug,
     author,
     division,
+    divisions,
     ministry: null,
+    involved_people: involvedPeople,
+    documentation_photos: documentationPhotos,
     excerpt: formData.get("excerpt"),
     content: formData.get("content"),
     published: formData.get("published") === "on",
@@ -72,7 +165,7 @@ export async function saveArticle(formData) {
     payload.created_by = user.id;
   }
 
-  const uploaded = await uploadToImageKit(formData.get("thumbnail"), "/bem-km-sv/articles/");
+  const uploaded = await uploadToImageKit(thumbnailFile, "/bem-km-sv/articles/");
   if (uploaded) {
     payload.thumbnail_url = uploaded.url;
     payload.thumbnail_id = uploaded.fileId;
@@ -86,6 +179,7 @@ export async function saveArticle(formData) {
   if (error) return { error: error.message };
   revalidatePath("/admin/vokasipedia");
   revalidatePath("/vokasipedia");
+  revalidatePath(`/vokasipedia/${slug}`);
   revalidatePath("/");
   return { ok: true };
 }

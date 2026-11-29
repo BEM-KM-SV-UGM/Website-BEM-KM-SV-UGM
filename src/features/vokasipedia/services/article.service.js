@@ -1,5 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { BEM_DIVISIONS } from "@/lib/bemDivisions";
+import {
+  sanitizeDocumentationPhotos,
+  sanitizeInvolvedPeople,
+} from "@/lib/articleMedia";
 
 const PLACEHOLDER = "/images/news/placeholder.svg";
 
@@ -18,18 +22,28 @@ function mapArticle(row) {
         .map((p) => p.trim())
         .filter(Boolean);
 
+  const rawDivisions = Array.isArray(row.divisions) ? row.divisions : [];
+  const divisions =
+    rawDivisions.length > 0
+      ? Array.from(new Set(rawDivisions.map((d) => String(d || "").trim()).filter(Boolean)))
+      : [row.ministry, row.division].filter(Boolean);
+
   return {
     id: row.id,
     slug: row.slug,
     title: row.title,
     author: row.author,
-    division: row.division || "",
+    division: divisions[0] || row.division || "",
+    divisions,
     ministry: row.ministry || null,
     excerpt: row.excerpt || "",
     content: paragraphs,
     thumbnail: row.thumbnail_url || PLACEHOLDER,
+    involvedPeople: sanitizeInvolvedPeople(row.involved_people),
+    documentationPhotos: sanitizeDocumentationPhotos(row.documentation_photos),
     featured: Boolean(row.featured),
     date: row.published_at || row.created_at,
+    updatedAt: row.updated_at || null,
   };
 }
 
@@ -52,11 +66,13 @@ export async function getArticles({ query = "" } = {}) {
   return data.map(mapArticle);
 }
 
-// Artikel unggulan untuk hero carousel (fallback ke artikel terbaru jika belum ada yang ditandai featured).
+// Artikel unggulan untuk hero carousel (prioritaskan featured, lalu lengkapi dengan artikel terbaru hingga limit).
 export async function getFeaturedArticles(limit = 5) {
   const all = await getArticles();
   const featured = all.filter((a) => a.featured);
-  return (featured.length > 0 ? featured : all).slice(0, limit);
+  if (featured.length >= limit) return featured.slice(0, limit);
+  const others = all.filter((a) => !a.featured);
+  return [...featured, ...others].slice(0, limit);
 }
 
 export async function getArticleBySlug(slug) {

@@ -28,13 +28,18 @@ export default function GalleryClient({ items = [], categories = [] }) {
 
   useEffect(() => {
     if (lightboxIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handler = (e) => {
       if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowLeft") prevPhoto();
       if (e.key === "ArrowRight") nextPhoto();
     };
     document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handler);
+    };
   }, [lightboxIndex, closeLightbox, prevPhoto, nextPhoto]);
 
   // Tutup lightbox saat filter berubah

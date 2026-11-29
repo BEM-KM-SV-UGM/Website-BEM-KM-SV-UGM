@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import { siteConfig } from "@/config/site";
 import { homeContent } from "../data/home";
+import ContactConfirmModal from "@/components/shared/ContactConfirmModal";
 import styles from "./Hero.module.css";
 import { ArrowRightUpIcon } from '@solar-icons/react/line-duotone/arrow-right-up'
 import ArticleCard from "@/components/ui/ArticleCard";
@@ -53,8 +54,10 @@ const COLUMN_COUNT = 16;
 // Progress scroll 0 → 1 (0 saat hero masih di puncak viewport, 1 saat
 // hero habis terlewat) disimpan sebagai CSS variable --parallax pada section,
 // dipakai CSS module untuk menggerakkan penutup biru secara parallax.
-export default function Hero() {
+export default function Hero({ whatsappUrl, contactName, contactDivision }) {
   const heroRef = useRef(null);
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+  const contactHref = whatsappUrl || siteConfig.whatsappUrl;
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -145,18 +148,26 @@ export default function Hero() {
 
         <div className={styles.actions}>
           <Button
-            href={siteConfig.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            type="button"
             variant="outline"
+            size="md"
+            className={styles.cta}
+            onClick={() => setContactModalOpen(true)}
           >
-            Narahubung &amp; Media Partner
+            <span className={styles.ctaInner}>
+              <span>Narahubung &amp; Media Partner</span>
+            </span>
           </Button>
           <Button
             href="/aduan-vokasi"
-            icon={<ArrowRightUpIcon size={24} />}
+            variant="primary"
+            size="md"
+            className={styles.cta}
           >
-            Layanan Aduan Vokasi
+            <span className={styles.ctaInner}>
+              <span>Layanan Aduan Vokasi</span>
+              <ArrowRightUpIcon size={18} aria-hidden="true" />
+            </span>
           </Button>
         </div>
       </div>
@@ -215,6 +226,13 @@ export default function Hero() {
           </span>
         </div>
       </div>
+      <ContactConfirmModal
+        open={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+        contactName={contactName}
+        contactDivision={contactDivision}
+        whatsappUrl={contactHref}
+      />
     </section>
   );
 }

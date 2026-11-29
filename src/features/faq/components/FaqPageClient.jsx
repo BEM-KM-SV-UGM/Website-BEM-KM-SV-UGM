@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Chip from "@/components/ui/Chip";
+import ContactConfirmModal from "@/components/shared/ContactConfirmModal";
 import { siteConfig } from "@/config/site";
 import { ChatRoundQuestionMarkIcon } from "@solar-icons/react/line-duotone/chat-round-question-mark";
 import { MagnifierIcon } from "@solar-icons/react/line-duotone/magnifier";
@@ -10,9 +11,10 @@ import { AltArrowDownIcon } from "@solar-icons/react/line-duotone/alt-arrow-down
 import { ArrowRightUpIcon } from "@solar-icons/react/line-duotone/arrow-right-up";
 import styles from "./FaqPage.module.css";
 
-export default function FaqPageClient({ faqs = [] }) {
+export default function FaqPageClient({ faqs = [], siteSettings }) {
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState(faqs[0]?.id ?? null);
+  const [openIds, setOpenIds] = useState(() => (faqs[0]?.id ? [faqs[0].id] : []));
+  const [contactModalOpen, setContactModalOpen] = useState(false);
 
   const normalized = query.trim().toLowerCase();
   const filtered = normalized
@@ -24,14 +26,16 @@ export default function FaqPageClient({ faqs = [] }) {
     : faqs;
 
   const toggleItem = (id) => {
-    setOpenId((prev) => (prev === id ? null : id));
+    setOpenIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
   };
 
   return (
     <>
       {/* ---- Hero ---- */}
       <section className={styles.heroSection} aria-label="FAQ">
-        <div className={`container ${styles.heroInner}`}>
+        <div className="container">
           <div className={styles.heroText}>
             <Chip variant="primary">Pusat Bantuan</Chip>
             <h1 className={styles.heroTitle}>Frequently Asked Questions</h1>
@@ -39,10 +43,6 @@ export default function FaqPageClient({ faqs = [] }) {
               Temukan jawaban cepat mengenai pendaftaran, advokasi, organisasi,
               kegiatan kemahasiswaan, dan layanan BEM KM SV UGM.
             </p>
-          </div>
-
-          <div className={styles.heroIllustration} aria-hidden="true">
-            <ChatRoundQuestionMarkIcon size={88} />
           </div>
         </div>
       </section>
@@ -85,7 +85,7 @@ export default function FaqPageClient({ faqs = [] }) {
             ) : (
               <div className={styles.list}>
                 {filtered.map((item) => {
-                  const isOpen = openId === item.id;
+                  const isOpen = openIds.includes(item.id);
                   const panelId = `faq-page-panel-${item.id}`;
                   return (
                     <div
@@ -101,11 +101,12 @@ export default function FaqPageClient({ faqs = [] }) {
                       >
                         <span className={styles.accentBar} aria-hidden="true" />
                         <span className={styles.question}>{item.question}</span>
-                        <AltArrowDownIcon
-                          size={20}
-                          className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}
-                          aria-hidden="true"
-                        />
+                        <span className={styles.chevronWrap} aria-hidden="true">
+                          <AltArrowDownIcon
+                            size={18}
+                            className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}
+                          />
+                        </span>
                       </button>
 
                       {isOpen && (
@@ -132,19 +133,26 @@ export default function FaqPageClient({ faqs = [] }) {
                   <span>Layanan Aduan Vokasi</span>
                   <ArrowRightUpIcon size={18} aria-hidden="true" />
                 </Link>
-                <a
-                  href={siteConfig.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => setContactModalOpen(true)}
                   className={styles.ctaSecondary}
                 >
                   <span>Narahubung</span>
-                </a>
+                </button>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      <ContactConfirmModal
+        open={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+        contactName={siteSettings?.contactName}
+        contactDivision={siteSettings?.contactDivision}
+        whatsappUrl={siteSettings?.whatsappUrl || siteConfig.whatsappUrl}
+      />
     </>
   );
 }

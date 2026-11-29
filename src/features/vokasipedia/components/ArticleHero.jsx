@@ -9,6 +9,15 @@ import styles from "./ArticleHero.module.css";
 
 const AUTOPLAY_MS = 3000;
 
+// Mencegah 1 kata tertinggal sendirian di baris terakhir judul carousel.
+function formatTitleNoOrphan(title) {
+  const words = String(title || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length <= 2) return words.join(" ");
+  const last = words.pop();
+  const secondLast = words.pop();
+  return `${words.join(" ")} ${secondLast}\u00A0${last}`;
+}
+
 // Hero carousel Vokasipedia: menampilkan artikel unggulan satu per satu.
 // Berpindah otomatis, berhenti saat di-hover/fokus, dan menghormati
 // pengaturan "reduce motion" milik pengguna.
@@ -44,13 +53,21 @@ export default function ArticleHero({ articles = [] }) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
+      onKeyDown={(e) => {
+        if (total < 2) return;
+        if (e.key === "ArrowLeft") setActive((i) => (i === 0 ? total - 1 : i - 1));
+        if (e.key === "ArrowRight") setActive((i) => (i + 1) % total);
+      }}
     >
       <h1 className={styles.srOnly}>Vokasipedia</h1>
 
       <div className={styles.slides}>
         {articles.map((article, index) => {
           const isActive = index === active;
-          const chips = [article.ministry, article.division].filter(Boolean);
+          const chips =
+            article.divisions?.length > 0
+              ? article.divisions
+              : [article.ministry, article.division].filter(Boolean);
 
           return (
             <article
@@ -82,7 +99,7 @@ export default function ArticleHero({ articles = [] }) {
                     </div>
                   )}
 
-                  <h2 className={styles.title}>{article.title}</h2>
+                  <h2 className={styles.title}>{formatTitleNoOrphan(article.title)}</h2>
                   <p className={styles.excerpt}>{article.excerpt}</p>
 
                   <Link
@@ -90,7 +107,7 @@ export default function ArticleHero({ articles = [] }) {
                     className={styles.readMore}
                   >
                     <span>Baca Selengkapnya</span>
-                    <ArrowRightUpIcon size={20} className={styles.readMoreIcon} />
+                    <ArrowRightUpIcon size={18} className={styles.readMoreIcon} aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -100,7 +117,20 @@ export default function ArticleHero({ articles = [] }) {
       </div>
 
       {total > 1 && (
-        <div className={styles.dots}>
+        <>
+          <button
+            type="button"
+            className={`${styles.edgeZone} ${styles.edgePrev}`}
+            aria-label="Artikel sebelumnya"
+            onClick={() => setActive((i) => (i === 0 ? total - 1 : i - 1))}
+          />
+          <button
+            type="button"
+            className={`${styles.edgeZone} ${styles.edgeNext}`}
+            aria-label="Artikel berikutnya"
+            onClick={() => setActive((i) => (i + 1) % total)}
+          />
+          <div className={styles.dots}>
           {articles.map((article, index) => (
             <button
               key={article.id}
@@ -112,6 +142,7 @@ export default function ArticleHero({ articles = [] }) {
             />
           ))}
         </div>
+        </>
       )}
     </section>
   );

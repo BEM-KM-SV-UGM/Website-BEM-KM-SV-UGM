@@ -288,6 +288,21 @@
     transition: none;
   }
 }
+@media (max-width: 768px) {
+  .searchInput {
+    height: 44px;
+  }
+
+  .panel {
+    max-height: min(60dvh, 360px);
+    overflow-y: auto;
+  }
+
+  .option {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 480px) {
   .toolbar {
     gap: var(--spacing-2);

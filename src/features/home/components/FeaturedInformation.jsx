@@ -25,7 +25,7 @@ export default async function FeaturedInformation() {
           href="/vokasipedia"
           variant="primary"
           size="md"
-          className={styles.cta}
+          className={`${styles.cta} ${styles.ctaDesktop}`}
         >
           <span className={styles.ctaInner}>
             <span>Lihat VokasiPedia</span>
@@ -40,13 +40,31 @@ export default async function FeaturedInformation() {
             key={article.id}
             image={article.thumbnail}
             imageAlt={article.title}
-            chips={[article.ministry, article.division].filter(Boolean)}
+            chips={
+              article.divisions?.length > 0
+                ? article.divisions
+                : [article.ministry, article.division].filter(Boolean)
+            }
             title={article.title}
             excerpt={article.excerpt}
             date={article.date}
             href={`/vokasipedia/${article.slug}`}
           />
         ))}
+      </div>
+
+      <div className={styles.ctaMobileWrap} data-reveal="up" style={{ "--reveal-delay": "200ms" }}>
+        <Button
+          href="/vokasipedia"
+          variant="primary"
+          size="md"
+          className={`${styles.cta} ${styles.ctaMobile}`}
+        >
+          <span className={styles.ctaInner}>
+            <span>Lihat VokasiPedia</span>
+            <ArrowRightUpIcon size={18} aria-hidden="true" />
+          </span>
+        </Button>
       </div>
     </section>
   );
