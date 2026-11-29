@@ -40,6 +40,8 @@ export default function ArticleCard({
             alt={imageAlt}
             fill
             sizes="(max-width: 768px) 100vw, 400px"
+            loading="eager"
+            quality={78}
             className={styles.image}
           />
         ) : (

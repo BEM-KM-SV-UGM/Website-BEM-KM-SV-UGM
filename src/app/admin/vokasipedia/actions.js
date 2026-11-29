@@ -3,7 +3,7 @@
 import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { uploadToImageKit } from "@/lib/uploadImage";
+import { deleteFromImageKit, uploadToImageKit } from "@/lib/uploadImage";
 import { BEM_DIVISIONS } from "@/lib/bemDivisions";
 import { requireActionRole } from "@/lib/auth";
 import {
@@ -165,7 +165,22 @@ export async function saveArticle(formData) {
     payload.created_by = user.id;
   }
 
-  const uploaded = await uploadToImageKit(thumbnailFile, "/bem-km-sv/articles/");
+  let oldThumbnailId = null;
+  if (id) {
+    const { data: existingThumb } = await supabase
+      .from("articles")
+      .select("thumbnail_id")
+      .eq("id", Number(id))
+      .maybeSingle();
+    oldThumbnailId = existingThumb?.thumbnail_id || null;
+  }
+
+  let uploaded;
+  try {
+    uploaded = await uploadToImageKit(thumbnailFile, "/bem-km-sv/articles/");
+  } catch (err) {
+    return { error: err?.message || "Gagal mengunggah gambar thumbnail." };
+  }
   if (uploaded) {
     payload.thumbnail_url = uploaded.url;
     payload.thumbnail_id = uploaded.fileId;
@@ -176,7 +191,14 @@ export async function saveArticle(formData) {
     : supabase.from("articles").insert(payload);
 
   const { error } = await query;
-  if (error) return { error: error.message };
+  if (error) {
+    if (uploaded?.fileId) await deleteFromImageKit(uploaded.fileId);
+    return { error: error.message };
+  }
+
+  if (uploaded?.fileId && oldThumbnailId && oldThumbnailId !== uploaded.fileId) {
+    await deleteFromImageKit(oldThumbnailId);
+  }
   revalidatePath("/admin/vokasipedia");
   revalidatePath("/vokasipedia");
   revalidatePath(`/vokasipedia/${slug}`);
@@ -221,24 +243,28 @@ export async function deleteArticle(id) {
   if (auth.error) return { error: auth.error };
 
   const supabase = await createClient();
-  if (auth.profile.role === "editor") {
-    const { data: existing } = await supabase
-      .from("articles")
-      .select("id, created_by")
-      .eq("id", id)
-      .maybeSingle();
+  const { data: existing } = await supabase
+    .from("articles")
+    .select("id, created_by, thumbnail_id")
+    .eq("id", id)
+    .maybeSingle();
 
+  if (auth.profile.role === "editor") {
     if (!existing || existing.created_by !== auth.user.id) {
       return { error: "Anda hanya dapat menghapus artikel yang Anda buat sendiri." };
     }
   }
 
-  // Soft delete sesuai IA 5.2
+  // Soft delete sesuai IA 5.2 + hapus file ImageKit agar tidak menumpuk
   const { error } = await supabase
     .from("articles")
-    .update({ deleted_at: new Date().toISOString() })
+    .update({ deleted_at: new Date().toISOString(), thumbnail_id: null })
     .eq("id", id);
   if (error) return { error: error.message };
+
+  if (existing?.thumbnail_id) {
+    await deleteFromImageKit(existing.thumbnail_id);
+  }
   revalidatePath("/admin/vokasipedia");
   revalidatePath("/vokasipedia");
   revalidatePath("/");

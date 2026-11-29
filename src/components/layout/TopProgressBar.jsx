@@ -8,6 +8,7 @@ export default function TopProgressBar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [visible, setVisible] = useState(false);
+  const [fading, setFading] = useState(false);
   const [progress, setProgress] = useState(0);
 
   const trickleTimerRef = useRef(null);
@@ -25,19 +26,24 @@ export default function TopProgressBar() {
   };
 
   const finish = () => {
+    window.dispatchEvent(new CustomEvent("bem:route-end"));
     if (!activeRef.current) return;
     activeRef.current = false;
     clearTimers();
     setProgress(100);
+    setFading(true);
     hideTimerRef.current = setTimeout(() => {
       setVisible(false);
+      setFading(false);
       setProgress(0);
-    }, 220);
+    }, 300);
   };
 
   const start = () => {
     clearTimers();
     activeRef.current = true;
+    window.dispatchEvent(new CustomEvent("bem:route-start"));
+    setFading(false);
     setVisible(true);
     setProgress(18);
 
@@ -107,7 +113,7 @@ export default function TopProgressBar() {
   if (!visible) return null;
 
   return (
-    <div className={styles.track} aria-hidden="true">
+    <div className={`${styles.track} ${fading ? styles.trackFading : ""}`} aria-hidden="true">
       <div
         className={styles.bar}
         style={{ transform: `scaleX(${progress / 100})` }}

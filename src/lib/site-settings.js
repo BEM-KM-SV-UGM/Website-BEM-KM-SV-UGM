@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { siteConfig } from "@/config/site";
 
@@ -5,6 +6,27 @@ export const DEFAULT_SITE_SETTINGS = {
   contactName: "Bitha",
   contactDivision: "Biro Kewirausahaan dan Kemitraan",
   whatsappUrl: siteConfig.whatsappUrl,
+  medpartName: "Narahubung Medpart",
+  medpartDivision: "Biro Media dan Informasi",
+  medpartWhatsappUrl: siteConfig.whatsappUrl,
+  contacts: {
+    aduan: {
+      key: "aduan",
+      label: "Narahubung Aduan",
+      badge: "Aduan & Aspirasi",
+      name: "Bitha",
+      division: "Biro Kewirausahaan dan Kemitraan",
+      whatsappUrl: siteConfig.whatsappUrl,
+    },
+    medpart: {
+      key: "medpart",
+      label: "Narahubung Medpart",
+      badge: "Media Partner",
+      name: "Narahubung Medpart",
+      division: "Biro Media dan Informasi",
+      whatsappUrl: siteConfig.whatsappUrl,
+    },
+  },
   email: siteConfig.email,
   socials: {
     instagram: siteConfig.socials.instagram,
@@ -28,7 +50,7 @@ export function normalizeWhatsappUrl(value) {
   return `https://wa.me/${normalized}`;
 }
 
-export async function getSiteSettings() {
+async function fetchSiteSettingsFromDb() {
   try {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -43,12 +65,48 @@ export async function getSiteSettings() {
 
     if (error || !data) return DEFAULT_SITE_SETTINGS;
 
+    const aduanName = data.contact_name?.trim() || DEFAULT_SITE_SETTINGS.contactName;
+    const aduanDivision =
+      data.contact_division?.trim() || DEFAULT_SITE_SETTINGS.contactDivision;
+    const aduanWhatsapp =
+      normalizeWhatsappUrl(data.whatsapp_url) || DEFAULT_SITE_SETTINGS.whatsappUrl;
+
+    const medpartName = data.medpart_name?.trim() || DEFAULT_SITE_SETTINGS.medpartName;
+    const medpartDivision =
+      data.medpart_division?.trim() || DEFAULT_SITE_SETTINGS.medpartDivision;
+    const medpartWhatsapp =
+      normalizeWhatsappUrl(data.medpart_whatsapp_url) || aduanWhatsapp;
+
+    const aduanAvatar = data.contact_avatar_url?.trim() || null;
+    const medpartAvatar = data.medpart_avatar_url?.trim() || null;
+
     return {
-      contactName: data.contact_name?.trim() || DEFAULT_SITE_SETTINGS.contactName,
-      contactDivision:
-        data.contact_division?.trim() || DEFAULT_SITE_SETTINGS.contactDivision,
-      whatsappUrl:
-        normalizeWhatsappUrl(data.whatsapp_url) || DEFAULT_SITE_SETTINGS.whatsappUrl,
+      contactName: aduanName,
+      contactDivision: aduanDivision,
+      whatsappUrl: aduanWhatsapp,
+      medpartName,
+      medpartDivision,
+      medpartWhatsappUrl: medpartWhatsapp,
+      contacts: {
+        aduan: {
+          key: "aduan",
+          label: "Narahubung Aduan",
+          badge: "Aduan & Aspirasi",
+          name: aduanName,
+          division: aduanDivision,
+          whatsappUrl: aduanWhatsapp,
+          avatarUrl: aduanAvatar,
+        },
+        medpart: {
+          key: "medpart",
+          label: "Narahubung Medpart",
+          badge: "Media Partner",
+          name: medpartName,
+          division: medpartDivision,
+          whatsappUrl: medpartWhatsapp,
+          avatarUrl: medpartAvatar,
+        },
+      },
       email: data.email?.trim() || DEFAULT_SITE_SETTINGS.email,
       socials: {
         instagram:
@@ -61,3 +119,9 @@ export async function getSiteSettings() {
     return DEFAULT_SITE_SETTINGS;
   }
 }
+
+export const getSiteSettings = unstable_cache(
+  fetchSiteSettingsFromDb,
+  ["site-settings"],
+  { revalidate: 300, tags: ["site-settings"] }
+);

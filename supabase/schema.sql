@@ -121,6 +121,13 @@ create table if not exists site_settings (
   contact_name text,
   contact_division text,
   whatsapp_url text,
+  contact_avatar_url text,
+  contact_avatar_id text,
+  medpart_name text,
+  medpart_division text,
+  medpart_whatsapp_url text,
+  medpart_avatar_url text,
+  medpart_avatar_id text,
   email text,
   instagram_url text,
   youtube_url text,
@@ -158,26 +165,84 @@ create policy "public read active cabinet"
 create policy "public read gallery"
   on gallery_items for select using (deleted_at is null);
 
+-- Helper role-based RLS (SECURITY DEFINER + search_path terkunci)
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('super_admin', 'admin')
+  );
+$$;
+
+create or replace function public.is_super_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'super_admin'
+  );
+$$;
+
+create or replace function public.is_editor()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'editor'
+  );
+$$;
+
 create policy "admin full access articles"
-  on articles for all using (auth.role() = 'authenticated');
+  on articles for all using (public.is_admin()) with check (public.is_admin());
+
+create policy "editor read own articles"
+  on articles for select using (public.is_editor() and created_by = auth.uid());
+
+create policy "editor insert own articles"
+  on articles for insert with check (public.is_editor() and created_by = auth.uid());
+
+create policy "editor update own articles"
+  on articles for update
+  using (public.is_editor() and created_by = auth.uid())
+  with check (public.is_editor() and created_by = auth.uid());
 
 create policy "admin full access faqs"
-  on faqs for all using (auth.role() = 'authenticated');
+  on faqs for all using (public.is_admin()) with check (public.is_admin());
 
 create policy "admin full access cabinets"
-  on cabinets for all using (auth.role() = 'authenticated');
+  on cabinets for all using (public.is_admin()) with check (public.is_admin());
 
 create policy "admin full access gallery"
-  on gallery_items for all using (auth.role() = 'authenticated');
+  on gallery_items for all using (public.is_admin()) with check (public.is_admin());
 
-create policy "admin read own profile"
-  on profiles for select using (auth.uid() = id);
+create policy "profiles read own or admin"
+  on profiles for select using (auth.uid() = id or public.is_admin());
+
+create policy "super_admin manage profiles"
+  on profiles for all using (public.is_super_admin()) with check (public.is_super_admin());
 
 
--- Grant akses schema & tabel ke role Supabase
+-- Grant akses minimal (anon hanya boleh SELECT sesuai RLS)
 grant usage on schema public to anon, authenticated, service_role;
-grant all on all tables in schema public to anon, authenticated, service_role;
-grant all on all sequences in schema public to anon, authenticated, service_role;
+revoke insert, update, delete, truncate, references, trigger on all tables in schema public from anon;
+grant select on all tables in schema public to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
 
 -- Policy tambahan untuk tabel referensi & konten admin
 alter table faq_categories enable row level security;
@@ -196,13 +261,13 @@ create policy "public read aduan_links" on aduan_links for select using (true);
 create policy "public read univokasi_contents" on univokasi_contents for select using (true);
 create policy "public read site_settings" on site_settings for select using (true);
 
-create policy "admin full access faq_categories" on faq_categories for all using (auth.role() = 'authenticated');
-create policy "admin full access article_categories" on article_categories for all using (auth.role() = 'authenticated');
-create policy "admin full access gallery_categories" on gallery_categories for all using (auth.role() = 'authenticated');
-create policy "admin full access cabinet_reports" on cabinet_reports for all using (auth.role() = 'authenticated');
-create policy "admin full access aduan_links" on aduan_links for all using (auth.role() = 'authenticated');
-create policy "admin full access univokasi_contents" on univokasi_contents for all using (auth.role() = 'authenticated');
-create policy "admin full access site_settings" on site_settings for all using (auth.role() = 'authenticated');
+create policy "admin full access faq_categories" on faq_categories for all using (public.is_admin()) with check (public.is_admin());
+create policy "admin full access article_categories" on article_categories for all using (public.is_admin()) with check (public.is_admin());
+create policy "admin full access gallery_categories" on gallery_categories for all using (public.is_admin()) with check (public.is_admin());
+create policy "admin full access cabinet_reports" on cabinet_reports for all using (public.is_admin()) with check (public.is_admin());
+create policy "admin full access aduan_links" on aduan_links for all using (public.is_admin()) with check (public.is_admin());
+create policy "admin full access univokasi_contents" on univokasi_contents for all using (public.is_admin()) with check (public.is_admin());
+create policy "admin full access site_settings" on site_settings for all using (public.is_admin()) with check (public.is_admin());
 
 -- Constraint 14 Biro / Kementerian / Pengurus Inti pada tabel articles
 alter table articles drop constraint if exists articles_division_check;

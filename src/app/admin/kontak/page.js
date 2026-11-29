@@ -18,6 +18,12 @@ export default async function AdminKontakPage() {
     contact_name: data?.contact_name || DEFAULT_SITE_SETTINGS.contactName,
     contact_division: data?.contact_division || DEFAULT_SITE_SETTINGS.contactDivision,
     whatsapp_url: data?.whatsapp_url || DEFAULT_SITE_SETTINGS.whatsappUrl,
+    contact_avatar_url: data?.contact_avatar_url || "",
+    medpart_name: data?.medpart_name || DEFAULT_SITE_SETTINGS.medpartName,
+    medpart_division: data?.medpart_division || DEFAULT_SITE_SETTINGS.medpartDivision,
+    medpart_whatsapp_url:
+      data?.medpart_whatsapp_url || DEFAULT_SITE_SETTINGS.medpartWhatsappUrl,
+    medpart_avatar_url: data?.medpart_avatar_url || "",
     email: data?.email || DEFAULT_SITE_SETTINGS.email,
     instagram_url: data?.instagram_url || DEFAULT_SITE_SETTINGS.socials.instagram,
     youtube_url: data?.youtube_url || DEFAULT_SITE_SETTINGS.socials.youtube,

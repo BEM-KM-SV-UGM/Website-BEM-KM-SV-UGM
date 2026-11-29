@@ -16,7 +16,7 @@
   align-items: flex-end;
   flex-wrap: wrap;
   gap: var(--spacing-4);
-  padding-bottom: var(--spacing-6);
+  padding-bottom: var(--spacing-5);
   border-bottom: 1px solid var(--neutral-500);
 }
 
@@ -80,7 +80,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--spacing-4);
-  padding: var(--spacing-5) var(--spacing-6);
+  padding: var(--spacing-4) var(--spacing-6);
   border-bottom: 1px solid var(--neutral-500);
   background: var(--neutral-200);
 }
@@ -88,6 +88,7 @@
 .cardTitle {
   margin: 0;
   font-size: var(--text-b2);
+  line-height: var(--lh-b2);
   font-weight: 700;
   color: var(--neutral-1000);
 }

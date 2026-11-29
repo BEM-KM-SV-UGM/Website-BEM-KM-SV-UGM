@@ -31,19 +31,20 @@
   gap: var(--spacing-6);
 }
 
-/* Card yang baru muncul (load more / hasil filter) masuk dengan halus. */
+/* Card yang baru muncul (ganti halaman / hasil filter) masuk dengan halus
+   memakai `translate` (bukan `transform`) agar tidak mengunci efek hover `.card`. */
 .grid > * {
-  animation: cardIn 0.4s ease both;
+  animation: cardIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 @keyframes cardIn {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    translate: 0 12px;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    translate: 0 0;
   }
 }
 
@@ -70,49 +71,106 @@
   color: var(--neutral-1000);
 }
 
-/* --- Tampilkan Lebih Banyak --- */
+/* --- Pagination --- */
 
-.loadMoreWrap {
+.paginationWrap {
   display: flex;
-  justify-content: center;
-  margin-top: var(--spacing-2);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-5);
+  border-top: var(--stroke-0) solid var(--neutral-500);
 }
 
-.loadMore {
+.paginationInfo {
+  font-size: var(--text-b3);
+  line-height: var(--lh-b3);
+  color: var(--neutral-800);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.pageNumbers {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.pageBtn,
+.pageNavBtn {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  gap: var(--spacing-1);
-  padding: var(--spacing-2) var(--spacing-4);
-  border: 0;
-  border-radius: var(--radius-3);
-  background: none;
-  color: var(--primary-400);
-  font-size: var(--text-b2);
-  line-height: var(--lh-b2);
+  justify-content: center;
+  height: 36px;
+  border-radius: var(--radius-2);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--neutral-900);
+  font-family: inherit;
+  font-size: var(--text-b3);
+  line-height: 1;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.loadMore:hover {
-  color: var(--primary-500);
-  background-color: var(--primary-100);
+.pageBtn {
+  width: 36px;
+  padding: 0;
 }
 
-.loadMore:focus-visible {
+.pageNavBtn {
+  gap: var(--spacing-1);
+  padding: 0 var(--spacing-3);
+}
+
+.pageBtn:hover:not(:disabled),
+.pageNavBtn:hover:not(:disabled) {
+  background-color: var(--neutral-400);
+  color: var(--neutral-1000);
+}
+
+.pageBtnActive {
+  background-color: var(--primary-400);
+  color: var(--neutral-100);
+}
+
+.pageBtnActive:hover:not(:disabled) {
+  background-color: var(--primary-500);
+  color: var(--neutral-100);
+}
+
+.pageNavBtn:disabled {
+  color: var(--neutral-700);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pageBtn:focus-visible,
+.pageNavBtn:focus-visible {
   outline: 2px solid var(--primary-400);
   outline-offset: 2px;
 }
 
-.loadMoreIcon {
-  transition: transform 0.2s ease;
-}
-
-.loadMore:hover .loadMoreIcon {
-  transform: translateY(2px);
+.pageEllipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 36px;
+  color: var(--neutral-800);
+  font-size: var(--text-b3);
+  font-weight: 600;
 }
 
 /* --- Responsif --- */
@@ -130,6 +188,25 @@
 
   .inner {
     padding-block: var(--spacing-6) var(--spacing-8);
+  }
+
+  .paginationWrap {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: var(--spacing-3);
+  }
+
+  .paginationInfo {
+    font-size: var(--text-b4);
+  }
+
+  .pageNavText {
+    display: none;
+  }
+
+  .pageNavBtn {
+    width: 36px;
+    padding: 0;
   }
 }
 

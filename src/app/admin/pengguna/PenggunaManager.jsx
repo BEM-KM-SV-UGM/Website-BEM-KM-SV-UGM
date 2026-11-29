@@ -113,24 +113,13 @@ export default function PenggunaManager({ initialUsers = [], isSuperAdmin = fals
           />
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <div style={{ fontSize: "var(--text-b3)", fontWeight: 700, color: "var(--neutral-1000)" }}>
-              Informasi Password Default Akun Baru
+              Informasi Password Sementara Akun Baru & Reset
             </div>
             <p style={{ margin: 0, fontSize: "var(--text-b3)", lineHeight: 1.5, color: "var(--neutral-900)" }}>
-              Setiap akun yang baru ditambahkan otomatis menggunakan password default{" "}
-              <code
-                style={{
-                  padding: "2px 8px",
-                  borderRadius: "var(--radius-1)",
-                  backgroundColor: "var(--neutral-100)",
-                  border: "1px solid var(--primary-200)",
-                  color: "var(--primary-500)",
-                  fontWeight: 700,
-                  fontSize: "var(--text-b3)",
-                }}
-              >
-                password123
-              </code>
-              . Pengguna dapat mengganti username dan password masing-masing melalui menu <strong>Profil Saya</strong> setelah login.
+              Setiap akun yang baru ditambahkan atau direset akan otomatis dibuatkan{" "}
+              <strong>password sementara acak yang kuat</strong> dan ditampilkan satu kali pada notifikasi di bawah.
+              Kirimkan melalui saluran privat dan minta pengguna segera menggantinya di menu{" "}
+              <strong>Profil Saya</strong> setelah login.
             </p>
           </div>
         </div>

@@ -15,6 +15,7 @@ const ROLE_LABELS = {
 
 export default function ProfilManager({ profile, isSuperAdmin }) {
   const [username, setUsername] = useState(profile?.username || "");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [msg, setMsg] = useState("");
@@ -41,6 +42,7 @@ export default function ProfilManager({ profile, isSuperAdmin }) {
       } else {
         setMsgType("success");
         setMsg(res?.message || "Password berhasil diperbarui.");
+        setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
       }
@@ -151,53 +153,61 @@ export default function ProfilManager({ profile, isSuperAdmin }) {
           <h2 className={styles.cardTitle}>Ubah Password</h2>
         </div>
 
-        {isSuperAdmin ? (
+        <form action={handlePasswordSubmit}>
           <div className={styles.formBody}>
-            <p style={{ margin: 0, fontSize: "var(--text-b3)", color: "var(--neutral-800)" }}>
-              Akun Superadmin menggunakan email dan password tetap untuk keamanan sistem dan tidak dapat diubah melalui halaman ini.
-            </p>
-          </div>
-        ) : (
-          <form action={handlePasswordSubmit}>
-            <div className={styles.formBody}>
-              <div className={styles.grid2}>
-                <label className={styles.label}>
-                  <span className={styles.required}>Password Baru</span>
-                  <input
-                    className={styles.input}
-                    type="password"
-                    name="new_password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    minLength={6}
-                    placeholder="Minimal 6 karakter"
-                    required
-                  />
-                </label>
+            <label className={styles.label}>
+              <span className={styles.required}>Password Saat Ini</span>
+              <input
+                className={styles.input}
+                type="password"
+                name="current_password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+                placeholder="Masukkan password saat ini"
+                required
+              />
+            </label>
 
-                <label className={styles.label}>
-                  <span className={styles.required}>Konfirmasi Password Baru</span>
-                  <input
-                    className={styles.input}
-                    type="password"
-                    name="confirm_password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    minLength={6}
-                    placeholder="Ulangi password baru"
-                    required
-                  />
-                </label>
-              </div>
+            <div className={styles.grid2}>
+              <label className={styles.label}>
+                <span className={styles.required}>Password Baru</span>
+                <input
+                  className={styles.input}
+                  type="password"
+                  name="new_password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  autoComplete="new-password"
+                  minLength={10}
+                  placeholder="Minimal 10 karakter (huruf & angka)"
+                  required
+                />
+              </label>
+
+              <label className={styles.label}>
+                <span className={styles.required}>Konfirmasi Password Baru</span>
+                <input
+                  className={styles.input}
+                  type="password"
+                  name="confirm_password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  minLength={10}
+                  placeholder="Ulangi password baru"
+                  required
+                />
+              </label>
             </div>
-            <div className={styles.formFooter}>
-              <span />
-              <button type="submit" className={styles.btnPrimary} disabled={isPending}>
-                {isPending ? "Menyimpan..." : "Simpan Password"}
-              </button>
-            </div>
-          </form>
-        )}
+          </div>
+          <div className={styles.formFooter}>
+            <span />
+            <button type="submit" className={styles.btnPrimary} disabled={isPending}>
+              {isPending ? "Menyimpan..." : "Simpan Password"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

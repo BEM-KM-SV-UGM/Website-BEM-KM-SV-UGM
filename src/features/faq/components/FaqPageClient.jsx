@@ -149,6 +149,7 @@ export default function FaqPageClient({ faqs = [], siteSettings }) {
       <ContactConfirmModal
         open={contactModalOpen}
         onClose={() => setContactModalOpen(false)}
+        contacts={siteSettings?.contacts}
         contactName={siteSettings?.contactName}
         contactDivision={siteSettings?.contactDivision}
         whatsappUrl={siteSettings?.whatsappUrl || siteConfig.whatsappUrl}
