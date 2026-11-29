@@ -326,3 +326,46 @@ export function editorDomToMarkdown(rootEl) {
   flushInline();
   return blocks.join("\n\n").trim();
 }
+
+function stripInlineMarkdown(text) {
+  return String(text || "")
+    .replace(/\[([^\]]+)\]\(https?:\/\/[^)\s]+\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/\*([^*\n]+)\*/g, "$1")
+    .replace(/_([^_\n]+)_/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Mengambil teks polos bersih dari isi artikel (Markdown ringan) sebagai ringkasan fallback.
+ */
+export function extractExcerptFromContent(content, maxLength = 220) {
+  const blocks = parseArticleBlocks(content);
+  if (blocks.length === 0) return "";
+
+  const parts = [];
+  for (const block of blocks) {
+    if (block.type === "ul" || block.type === "ol") {
+      parts.push(...block.items.map(stripInlineMarkdown));
+    } else if (block.text) {
+      parts.push(stripInlineMarkdown(block.text));
+    }
+  }
+
+  const plain = parts.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  if (!plain) return "";
+  if (plain.length <= maxLength) return plain;
+
+  const sliced = plain.slice(0, maxLength);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const cleanCut = lastSpace > maxLength * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+  return `${cleanCut.replace(/[.,;:!?-]+$/, "")}...`;
+}
+
+export function resolveArticleExcerpt(excerpt, content, maxLength = 220) {
+  const manual = String(excerpt || "").trim();
+  if (manual) return manual;
+  return extractExcerptFromContent(content, maxLength);
+}

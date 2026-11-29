@@ -1,5 +1,6 @@
 /**
- * Mengubah link Google Drive (/file/d/... atau ?id=...) menjadi URL thumbnail yang dapat dirender <img>.
+ * Mengubah link Google Drive (/file/d/... atau ?id=...) menjadi URL CDN langsung (lh3.googleusercontent.com)
+ * yang bebas redirect & bebas blokir cookie saat dirender di <img>.
  * Link https eksternal lainnya dipertahankan apa adanya.
  */
 export function normalizeExternalPhotoUrl(rawUrl) {
@@ -13,7 +14,7 @@ export function normalizeExternalPhotoUrl(rawUrl) {
       const idParam = parsed.searchParams.get("id");
       const fileId = fileMatch?.[1] || idParam;
       if (fileId) {
-        return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600`;
+        return `https://lh3.googleusercontent.com/d/${fileId}=w1600`;
       }
     }
     return trimmed;
