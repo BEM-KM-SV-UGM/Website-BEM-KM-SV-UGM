@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { deleteFromImageKit, uploadToImageKit } from "@/lib/uploadImage";
 import { requireActionRole } from "@/lib/auth";
+import { validateHttpUrl } from "@/lib/security";
 
 export async function createGalleryCategory(formData) {
   const auth = await requireActionRole(["super_admin", "admin"]);
@@ -29,7 +30,7 @@ export async function saveGalleryItem(formData) {
 
   const payload = {
     name: formData.get("name"),
-    description: formData.get("description") || "",
+    description: "",
     category_id: categoryId ? Number(categoryId) : null,
   };
 
@@ -50,11 +51,20 @@ export async function saveGalleryItem(formData) {
     return { error: err?.message || "Gagal mengunggah gambar." };
   }
 
+  const selectedUrlRaw = String(formData.get("selected_image_url") || "").trim();
   if (uploaded) {
     payload.image_url = uploaded.url;
     payload.image_id = uploaded.fileId;
+  } else if (selectedUrlRaw) {
+    const urlCheck = validateHttpUrl(selectedUrlRaw, {
+      required: true,
+      label: "Foto dari artikel",
+    });
+    if (urlCheck.error) return { error: urlCheck.error };
+    payload.image_url = urlCheck.value;
+    payload.image_id = null;
   } else if (!id) {
-    return { error: "File foto wajib diunggah." };
+    return { error: "Pilih foto dari header artikel atau unggah file foto." };
   }
 
   const query = id

@@ -1,0 +1,245 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.rowMain {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  flex: 1;
+}
+
+.orderBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-color: var(--neutral-300);
+  border: var(--stroke-0) solid var(--neutral-500);
+  color: var(--neutral-1000);
+  font-size: var(--text-b4);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.rowInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.rowTitleLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rowTitle {
+  margin: 0;
+  font-size: var(--text-b2);
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--neutral-1000);
+}
+
+.rowDesc {
+  margin: 0;
+  font-size: var(--text-b3);
+  line-height: 1.55;
+  color: var(--neutral-900);
+}
+
+.rowMetaGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 2px;
+  font-size: var(--text-b4);
+  color: var(--neutral-800);
+}
+
+.rowMetaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.rowUrl {
+  color: var(--primary-400);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.rowUrl:hover {
+  text-decoration: underline;
+}
+
+.rowControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.orderGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.iconBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: var(--stroke-0) solid var(--neutral-500);
+  background-color: var(--neutral-100);
+  color: var(--neutral-1000);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.iconBtn:hover:not(:disabled) {
+  background-color: var(--neutral-300);
+  border-color: var(--neutral-600);
+}
+
+.iconBtn:disabled {
+  color: var(--neutral-700);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-4);
+}
+
+.confirmBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background-color: rgba(4, 20, 104, 0.48);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.confirmModal {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--neutral-100);
+  border: var(--stroke-0) solid var(--neutral-500);
+  border-radius: 12px;
+  box-shadow: var(--shadow-e3);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.confirmTitle {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--neutral-1000);
+}
+
+.confirmDesc {
+  margin: 0;
+  font-size: var(--text-b3);
+  line-height: 1.6;
+  color: var(--neutral-900);
+}
+
+.confirmBox {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--neutral-200);
+  border: var(--stroke-0) solid var(--neutral-500);
+  font-size: var(--text-b3);
+  font-weight: 700;
+  color: var(--neutral-1000);
+  overflow-wrap: anywhere;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: var(--stroke-0) solid var(--neutral-500);
+}
+
+.confirmActions > button {
+  min-height: 40px;
+  border-radius: 8px;
+}
+
+.btnDanger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  background-color: var(--red-200);
+  color: var(--neutral-100);
+  font-family: inherit;
+  font-size: var(--text-b3);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnDanger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .row {
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .rowControls {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: var(--stroke-0) solid var(--neutral-400);
+  }
+
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+}

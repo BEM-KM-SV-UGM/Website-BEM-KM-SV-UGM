@@ -14,6 +14,7 @@ import { CheckCircleIcon } from "@solar-icons/react/line-duotone/check-circle";
 import { ArrowRightIcon } from "@solar-icons/react/line-duotone/arrow-right";
 import { ArrowRightUpIcon } from "@solar-icons/react/line-duotone/arrow-right-up";
 import { CalendarIcon } from "@solar-icons/react/line-duotone/calendar";
+import { DEFAULT_ADUAN_LINKS } from "@/features/aduan-vokasi/services/aduan.service";
 import styles from "./admin-page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -106,7 +107,7 @@ export default async function AdminDashboardPage() {
             .is("deleted_at", null),
       isEditor
         ? Promise.resolve({ data: [] })
-        : supabase.from("aduan_links").select("type, form_url"),
+        : supabase.from("aduan_links").select("*"),
       isEditor
         ? Promise.resolve({ data: null })
         : supabase.from("site_settings").select("contact_name, whatsapp_url, email").eq("id", 1).maybeSingle(),
@@ -128,10 +129,19 @@ export default async function AdminDashboardPage() {
   const activeCabinet = cabinets.find((c) => c.active);
   const publishedCabinets = cabinets.filter((c) => c.published).length;
 
-  const aduanLinks = aduanRes.data || [];
-  const surveyReady = Boolean(aduanLinks.find((l) => l.type === "survey")?.form_url?.trim());
-  const reportReady = Boolean(aduanLinks.find((l) => l.type === "report")?.form_url?.trim());
-  const activeServicesCount = Number(surveyReady) + Number(reportReady);
+  const rawAduanLinks = aduanRes.data || [];
+  const aduanLinks = (rawAduanLinks.length > 0 ? rawAduanLinks : DEFAULT_ADUAN_LINKS)
+    .map((item, idx) => ({
+      ...item,
+      sort_order: Number.isFinite(Number(item.sort_order)) ? Number(item.sort_order) : idx + 1,
+      active: item.active !== false,
+    }))
+    .sort((a, b) => a.sort_order - b.sort_order || (a.id ?? 0) - (b.id ?? 0));
+
+  const totalServicesCount = aduanLinks.length;
+  const activeServicesCount = aduanLinks.filter(
+    (l) => l.active && Boolean(l.form_url?.trim())
+  ).length;
 
   const settingsReady = Boolean(
     settingsRes.data?.contact_name && settingsRes.data?.whatsapp_url && settingsRes.data?.email
@@ -183,10 +193,16 @@ export default async function AdminDashboardPage() {
         },
         {
           label: "Layanan Aduan Aktif",
-          value: `${activeServicesCount}/2`,
-          meta: activeServicesCount === 2 ? "Survei & Aduan siap" : "Perlu tautan formulir",
+          value: `${activeServicesCount}/${totalServicesCount}`,
+          meta:
+            totalServicesCount > 0 && activeServicesCount === totalServicesCount
+              ? "Semua formulir aktif"
+              : "Perlu tautan formulir",
           href: "/admin/aduan",
-          tone: activeServicesCount === 2 ? "green" : "yellow",
+          tone:
+            totalServicesCount > 0 && activeServicesCount === totalServicesCount
+              ? "green"
+              : "yellow",
           Icon: UserIdIcon,
         },
         {
@@ -433,25 +449,22 @@ export default async function AdminDashboardPage() {
 
             <div className={styles.cardBody}>
               <div className={styles.statusGrid}>
-                <Link href="/admin/aduan" className={styles.statusTile}>
-                  <div>
-                    <div className={styles.statusName}>Survei Kepuasan</div>
-                    <div className={styles.statusHint}>Halaman Aduan Vokasi</div>
-                  </div>
-                  <span className={surveyReady ? styles.pillOk : styles.pillWarn}>
-                    {surveyReady ? "Aktif" : "Belum diisi"}
-                  </span>
-                </Link>
-
-                <Link href="/admin/aduan" className={styles.statusTile}>
-                  <div>
-                    <div className={styles.statusName}>Aduan & Aspirasi</div>
-                    <div className={styles.statusHint}>Kanal laporan mahasiswa</div>
-                  </div>
-                  <span className={reportReady ? styles.pillOk : styles.pillWarn}>
-                    {reportReady ? "Aktif" : "Belum diisi"}
-                  </span>
-                </Link>
+                {aduanLinks.map((item, idx) => {
+                  const isReady = item.active && Boolean(item.form_url?.trim());
+                  return (
+                    <Link key={item.id || item.type || idx} href="/admin/aduan" className={styles.statusTile}>
+                      <div>
+                        <div className={styles.statusName}>{item.title}</div>
+                        <div className={styles.statusHint}>
+                          {!item.active ? "Disembunyikan (Nonaktif)" : "Halaman Aduan Vokasi"}
+                        </div>
+                      </div>
+                      <span className={isReady ? styles.pillOk : styles.pillWarn}>
+                        {isReady ? "Aktif" : item.active ? "Belum diisi" : "Nonaktif"}
+                      </span>
+                    </Link>
+                  );
+                })}
 
                 <Link href="/admin/kontak" className={styles.statusTile}>
                   <div>

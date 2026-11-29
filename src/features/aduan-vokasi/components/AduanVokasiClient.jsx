@@ -2,26 +2,8 @@
 
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
+import { DEFAULT_CARD_NOTE } from "../services/aduan.service";
 import styles from "./AduanVokasi.module.css";
-
-const TYPE_META = {
-  survey: {
-    code: "01",
-    defaultTitle: "Survei Kepuasan Mahasiswa",
-    defaultDesc:
-      "Survei berkala untuk mengukur kepuasan mahasiswa Sekolah Vokasi terhadap fasilitas kampus, kebijakan akademik, serta kinerja BEM KM SV UGM.",
-    note: "Data responden dijamin kerahasiaannya dan digunakan untuk perbaikan layanan mahasiswa.",
-    btnLabel: "Isi Form Survei",
-  },
-  report: {
-    code: "02",
-    defaultTitle: "Aduan & Aspirasi Mahasiswa",
-    defaultDesc:
-      "Layanan penerimaan aspirasi, pengaduan fasilitas, kendala biaya kuliah/UKT, dan advokasi akademik mahasiswa Sekolah Vokasi UGM.",
-    note: "Aduan akan ditindaklanjuti langsung oleh Kementerian Advokasi dan Kesejahteraan Mahasiswa.",
-    btnLabel: "Kirim Aduan",
-  },
-};
 
 function ExternalArrowIcon() {
   return (
@@ -44,17 +26,16 @@ function ExternalArrowIcon() {
 }
 
 export default function AduanVokasiClient({ links = [] }) {
-  // Merge DB data dengan fallback defaults
-  const cards = Object.entries(TYPE_META).map(([type, meta]) => {
-    const db = links.find((l) => l.type === type) || {};
-    return {
-      type,
-      ...meta,
-      title: db.title || meta.defaultTitle,
-      description: db.description || meta.defaultDesc,
-      formUrl: db.form_url || null,
-    };
-  });
+  const cards = links.map((item, idx) => ({
+    key: item.id || item.type || `form-${idx}`,
+    type: item.type || `form-${idx + 1}`,
+    code: String(idx + 1).padStart(2, "0"),
+    title: item.title,
+    description: item.description || "",
+    note: String(item.note || "").trim() || DEFAULT_CARD_NOTE,
+    btnLabel: "Buka Formulir",
+    formUrl: item.form_url?.trim() || null,
+  }));
 
   return (
     <>
@@ -82,58 +63,68 @@ export default function AduanVokasiClient({ links = [] }) {
             </p>
           </div>
 
-          <div className={styles.cardsGrid}>
-            {cards.map((card) => (
-              <article
-                key={card.type}
-                id={card.type}
-                className={styles.card}
-                style={{ scrollMarginTop: "96px" }}
-              >
-                <div className={styles.cardHeader}>
-                  <span className={styles.cardIndex} aria-hidden="true">
-                    {card.code}
-                  </span>
-                </div>
-
-                <div className={styles.cardBody}>
-                  <h3 className={styles.cardTitle}>{card.title}</h3>
-                  <p className={styles.cardDesc}>{card.description}</p>
-
-                  <div className={styles.cardNote}>
-                    <p className={styles.cardNoteText}>{card.note}</p>
+          {cards.length === 0 ? (
+            <p style={{ color: "var(--neutral-800)", margin: 0 }}>
+              Belum ada layanan formulir yang aktif saat ini.
+            </p>
+          ) : (
+            <div className={styles.cardsGrid}>
+              {cards.map((card) => (
+                <article
+                  key={card.key}
+                  id={card.type}
+                  className={styles.card}
+                  style={{ scrollMarginTop: "96px" }}
+                >
+                  <div className={styles.cardHeader}>
+                    <span className={styles.cardIndex} aria-hidden="true">
+                      {card.code}
+                    </span>
                   </div>
-                </div>
 
-                <div className={styles.cardFooter}>
-                  {card.formUrl ? (
-                    <Button
-                      href={card.formUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      variant="primary"
-                      size="md"
-                      className={styles.cardBtn}
-                    >
-                      <span className={styles.cardBtnContent}>
-                        <span>{card.btnLabel}</span>
-                        <ExternalArrowIcon />
-                      </span>
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      size="md"
-                      disabled
-                      className={styles.cardBtn}
-                    >
-                      Form belum tersedia
-                    </Button>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
+                  <div className={styles.cardBody}>
+                    <h3 className={styles.cardTitle}>{card.title}</h3>
+                    {card.description && (
+                      <p className={styles.cardDesc}>{card.description}</p>
+                    )}
+
+                    {card.note && (
+                      <div className={styles.cardNote}>
+                        <p className={styles.cardNoteText}>{card.note}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className={styles.cardFooter}>
+                    {card.formUrl ? (
+                      <Button
+                        href={card.formUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="primary"
+                        size="md"
+                        className={styles.cardBtn}
+                      >
+                        <span className={styles.cardBtnContent}>
+                          <span>{card.btnLabel}</span>
+                          <ExternalArrowIcon />
+                        </span>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="md"
+                        disabled
+                        className={styles.cardBtn}
+                      >
+                        Form belum tersedia
+                      </Button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </>
