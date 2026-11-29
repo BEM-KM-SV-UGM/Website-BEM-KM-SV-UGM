@@ -4,13 +4,14 @@ import {
   sanitizeDocumentationPhotos,
   sanitizeInvolvedPeople,
 } from "@/lib/articleMedia";
+import { resolveArticleExcerpt } from "@/lib/articleContent";
 
 const PLACEHOLDER = "/images/news/placeholder.svg";
 
 const ARTICLE_SUMMARY_COLUMNS =
-  "id, slug, title, author, excerpt, thumbnail_url, division, divisions, ministry, involved_people, featured, published_at, created_at, updated_at";
+  "id, slug, title, author, excerpt, content, thumbnail_url, division, divisions, ministry, involved_people, featured, published_at, created_at, updated_at";
 
-const ARTICLE_LIST_COLUMNS = `${ARTICLE_SUMMARY_COLUMNS}, content`;
+const ARTICLE_LIST_COLUMNS = ARTICLE_SUMMARY_COLUMNS;
 
 function getPublicClient() {
   return createClient(
@@ -49,7 +50,7 @@ function mapArticle(row) {
     division: divisions[0] || row.division || "",
     divisions,
     ministry: row.ministry || null,
-    excerpt: row.excerpt || "",
+    excerpt: resolveArticleExcerpt(row.excerpt, row.content),
     content: paragraphs,
     thumbnail: row.thumbnail_url || PLACEHOLDER,
     involvedPeople: sanitizeInvolvedPeople(row.involved_people),
