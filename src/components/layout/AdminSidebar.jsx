@@ -14,6 +14,7 @@ import { UserIcon } from "@solar-icons/react/line-duotone/user";
 import { ShieldUserIcon } from "@solar-icons/react/line-duotone/shield-user";
 import { UserCircleIcon } from "@solar-icons/react/line-duotone/user-circle";
 import { SettingsIcon } from "@solar-icons/react/line-duotone/settings";
+import { Book2Icon } from "@solar-icons/react/line-duotone/book-2";
 import { logout } from "@/app/admin/login/actions";
 import styles from "./AdminSidebar.module.css";
 
@@ -48,6 +49,7 @@ const NAV_GROUPS = [
     label: "Pengaturan & Akun",
     items: [
       { href: "/admin/kontak", label: "Kontak & Medsos", Icon: SettingsIcon, roles: ["super_admin", "admin"] },
+      { href: "/admin/dokumentasi", label: "Dokumentasi", Icon: Book2Icon, roles: ["super_admin", "admin"] },
       {
         href: "/admin/pengguna",
         labelByRole: { super_admin: "Kelola Pengguna", admin: "Daftar Editor" },
