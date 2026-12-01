@@ -1,0 +1,46 @@
+name: CI — Lint & Build
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  verify:
+    name: Lint, Cek Aturan & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Pastikan tidak ada file TypeScript (.ts/.tsx) di src/
+        run: |
+          if find src -type f \( -name "*.ts" -o -name "*.tsx" \) | grep -q .; then
+            echo "Error: File .ts atau .tsx terdeteksi di src/. Project ini wajib JavaScript + JSX."
+            exit 1
+          fi
+
+      - name: Jalankan ESLint
+        run: npm run lint
+
+      - name: Jalankan Production Build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://bemkmsvugm.com
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || 'placeholder-service-key' }}
+          NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT: ${{ secrets.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT || 'https://ik.imagekit.io/placeholder' }}
+          NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || 'public_placeholder' }}
+          IMAGEKIT_PRIVATE_KEY: ${{ secrets.IMAGEKIT_PRIVATE_KEY || 'private_placeholder' }}
+        run: npm run build

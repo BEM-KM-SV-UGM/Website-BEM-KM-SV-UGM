@@ -1,0 +1,496 @@
+/* =============================================================
+   Database ERD Window — Supabase PostgreSQL Schema Visualizer
+   Menggunakan Design System Tokens (src/app/globals.css)
+   ============================================================= */
+
+.erdWindow {
+  background: var(--neutral-100);
+  border: var(--stroke-0) solid var(--neutral-600);
+  border-radius: var(--radius-3);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.erdWindowFullscreen {
+  position: fixed;
+  inset: var(--spacing-4);
+  z-index: 1200;
+  box-shadow: var(--shadow-e3);
+  border-color: var(--neutral-700);
+}
+
+.fullscreenBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1190;
+  background: rgba(4, 20, 104, 0.45);
+}
+
+/* ── Window Top Bar ─────────────────────── */
+.windowBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--neutral-200);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+  flex-wrap: wrap;
+}
+
+.windowLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-width: 0;
+}
+
+.windowDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--neutral-600);
+  border: var(--stroke-0) solid var(--neutral-700);
+}
+
+.windowTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--neutral-1000);
+  font-size: var(--text-b3);
+  font-weight: 700;
+}
+
+.windowMeta {
+  font-size: var(--text-b4);
+  font-weight: 500;
+  color: var(--neutral-800);
+}
+
+.windowControls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  flex-wrap: wrap;
+}
+
+.zoomGroup {
+  display: inline-flex;
+  align-items: center;
+  border: var(--stroke-0) solid var(--neutral-500);
+  border-radius: var(--radius-2);
+  background: var(--neutral-100);
+  overflow: hidden;
+}
+
+.zoomBtn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--neutral-1000);
+  padding: var(--spacing-1) var(--spacing-2);
+  font-size: var(--text-b4);
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 30px;
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zoomBtn:hover:not(:disabled) {
+  background: var(--neutral-300);
+}
+
+.zoomBtn:disabled {
+  color: var(--neutral-700);
+  cursor: not-allowed;
+}
+
+.zoomVal {
+  padding: 0 var(--spacing-2);
+  font-size: var(--text-b4);
+  font-weight: 600;
+  color: var(--neutral-900);
+  font-variant-numeric: tabular-nums;
+  border-left: var(--stroke-0) solid var(--neutral-500);
+  border-right: var(--stroke-0) solid var(--neutral-500);
+}
+
+.toolBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-height: 32px;
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-2);
+  border: var(--stroke-0) solid var(--neutral-500);
+  background: var(--neutral-100);
+  color: var(--neutral-1000);
+  font-size: var(--text-b4);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.toolBtn:hover {
+  background: var(--neutral-300);
+  border-color: var(--primary-300);
+}
+
+/* ── Domain Filter Toolbar ──────────────── */
+.filterBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2) var(--spacing-4);
+  background: var(--neutral-100);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+  flex-wrap: wrap;
+}
+
+.filterTabs {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  flex-wrap: wrap;
+}
+
+.filterBtn {
+  appearance: none;
+  border: var(--stroke-0) solid transparent;
+  background: transparent;
+  color: var(--neutral-800);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-2);
+  font-size: var(--text-b4);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.filterBtn:hover {
+  background: var(--neutral-300);
+  color: var(--neutral-1000);
+}
+
+.filterBtnActive {
+  background: var(--primary-10);
+  color: var(--primary-500);
+  border-color: var(--primary-200);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  font-size: var(--text-b5);
+  color: var(--neutral-800);
+  font-weight: 600;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.keyBadgePk,
+.keyBadgeFk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 1px 4px;
+  border-radius: var(--radius-1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.keyBadgePk {
+  background: var(--secondary-100);
+  color: var(--secondary-700);
+  border: var(--stroke-0) solid var(--secondary-300);
+}
+
+.keyBadgeFk {
+  background: var(--primary-10);
+  color: var(--primary-500);
+  border: var(--stroke-0) solid var(--primary-200);
+}
+
+/* ── Scrollable Dot-Grid Canvas ─────────── */
+.canvasViewport {
+  position: relative;
+  overflow: auto;
+  height: 540px;
+  background-color: var(--neutral-200);
+  background-image: radial-gradient(var(--neutral-600) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.erdWindowFullscreen .canvasViewport {
+  flex: 1;
+  height: auto;
+}
+
+.canvasInner {
+  position: relative;
+  transform-origin: top left;
+}
+
+.svgLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.relPath {
+  fill: none;
+  stroke: var(--neutral-700);
+  stroke-width: 1.5;
+  transition: stroke 0.15s, stroke-width 0.15s, opacity 0.15s;
+}
+
+.relPathActive {
+  stroke: var(--primary-400);
+  stroke-width: 2.25;
+}
+
+.relPathDim {
+  opacity: 0.25;
+}
+
+.relLabelBg {
+  fill: var(--neutral-100);
+  stroke: var(--neutral-500);
+  stroke-width: 1;
+}
+
+.relLabelBgActive {
+  fill: var(--primary-10);
+  stroke: var(--primary-300);
+}
+
+.relLabelText {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--neutral-900);
+}
+
+.relLabelTextActive {
+  fill: var(--primary-600);
+}
+
+/* ── Table Entity Nodes ─────────────────── */
+.entityNode {
+  position: absolute;
+  background: var(--neutral-100);
+  border: var(--stroke-0) solid var(--neutral-600);
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-e1);
+  overflow: hidden;
+  cursor: grab;
+  text-align: left;
+  user-select: none;
+  touch-action: none;
+  transition: border-color 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+.entityNode:hover {
+  border-color: var(--primary-300);
+  box-shadow: var(--shadow-e2);
+}
+
+.entityNodeDragging {
+  cursor: grabbing;
+  z-index: 10;
+  border-color: var(--primary-400);
+  box-shadow: var(--shadow-e2);
+  transition: none;
+}
+
+.entityNodeSelected {
+  border-color: var(--primary-400);
+  box-shadow: 0 0 0 2px var(--primary-100);
+}
+
+.entityNodeRelated {
+  border-color: var(--primary-300);
+}
+
+.entityNodeDim {
+  opacity: 0.35;
+}
+
+.entityHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--neutral-300);
+  border-bottom: var(--stroke-0) solid var(--neutral-500);
+}
+
+.entityHeaderSystem {
+  background: var(--neutral-400);
+}
+
+.entityNodeSelected .entityHeader {
+  background: var(--primary-400);
+  border-bottom-color: var(--primary-500);
+}
+
+.entityName {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--text-b4);
+  font-weight: 700;
+  color: var(--neutral-1000);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.entityNodeSelected .entityName {
+  color: var(--neutral-100);
+}
+
+.rlsTag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: var(--radius-1);
+  background: var(--neutral-100);
+  color: var(--neutral-800);
+  border: var(--stroke-0) solid var(--neutral-500);
+  flex-shrink: 0;
+}
+
+.entityNodeSelected .rlsTag {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--neutral-100);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.entityBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.colRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  padding: 4px var(--spacing-3);
+  border-bottom: var(--stroke-0) solid var(--neutral-400);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.colRow:last-child {
+  border-bottom: none;
+}
+
+.colLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.colName {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--neutral-1000);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.colType {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--neutral-800);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+/* ── Bottom Inspector Bar ───────────────── */
+.inspectorBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--neutral-100);
+  border-top: var(--stroke-0) solid var(--neutral-500);
+  flex-wrap: wrap;
+}
+
+.inspectorInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.inspectorTitle {
+  font-size: var(--text-b3);
+  font-weight: 700;
+  color: var(--neutral-1000);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  flex-wrap: wrap;
+}
+
+.inspectorDesc {
+  font-size: var(--text-b4);
+  color: var(--neutral-800);
+  margin: 0;
+}
+
+.inspectorMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  flex-wrap: wrap;
+}
+
+.inspectorChip {
+  font-size: var(--text-b5);
+  font-weight: 600;
+  padding: 2px var(--spacing-2);
+  border-radius: var(--radius-1);
+  background: var(--neutral-300);
+  border: var(--stroke-0) solid var(--neutral-500);
+  color: var(--neutral-900);
+}
+
+@media (max-width: 768px) {
+  .erdWindowFullscreen {
+    inset: var(--spacing-2);
+  }
+
+  .canvasViewport {
+    height: 440px;
+  }
+}
